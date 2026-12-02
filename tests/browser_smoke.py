@@ -40,6 +40,34 @@ def main():
                 assert page.locator("#tow option").count() < 140
                 page.locator("#year").select_option("2023")
                 page.wait_for_function("document.querySelector('#tow').value.startsWith('TEL2023')")
+                page.locator("#taxon").select_option("351")
+                page.locator("#year").select_option("2022")
+                page.wait_for_selector("#no-matches")
+                assert page.locator("#taxon").input_value() == "351"
+                assert page.locator("#tow").is_disabled()
+                assert page.locator("#dots circle").count() == 0
+                assert page.locator("#selected-dot circle").count() == 0
+                assert page.locator("#share").is_hidden()
+                assert "No 2022 tow" in page.locator("#status").inner_text()
+                assert page.locator("#depth").inner_text() == "—"
+                assert "taxon=351" in page.url and "tow=" not in page.url
+                page.reload()
+                page.wait_for_selector("#no-matches")
+                assert page.locator("#taxon").input_value() == "351"
+                page.locator("#year").select_option("2021")
+                page.wait_for_function("document.querySelector('#status').textContent.includes('No 2021 tow')")
+                page.locator("#year").select_option("2023")
+                page.wait_for_function("!document.querySelector('#tow').disabled")
+                assert page.locator("#taxon").input_value() == "351"
+                assert page.locator("#dots circle").count() > 0
+                page.locator("#year").select_option("2022")
+                page.wait_for_selector("#no-matches")
+                page.locator("#show-all").click()
+                assert page.locator("#taxon").input_value() == ""
+                assert page.locator("#tow").is_enabled()
+                assert page.locator("#dots circle").count() > 10
+                page.locator("#year").select_option("2023")
+                page.wait_for_function("document.querySelector('#tow').value.startsWith('TEL2023')")
                 page.locator("#taxon").select_option("")
                 page.locator("#tow").select_option("TEL2023010-1")
                 assert "Not recorded" in page.locator("#temperatures").inner_text()

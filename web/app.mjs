@@ -2,7 +2,7 @@ import {catchOrder, coordinates, dateLabel, filteredTows, formatNumber, taxonNam
 
 const $ = (id) => document.getElementById(id);
 const root = new URL("./", import.meta.url);
-const state = {index: null, tows: [], visible: [], selected: null, pending: 0};
+const state = {index: null, tows: [], visible: [], selected: null, loadedYear: null, pending: 0};
 const request = new URLSearchParams(location.search);
 
 function option(value, label) {
@@ -93,6 +93,23 @@ function selectTow(id, updateLocation) {
   catchTable(tow);
 }
 
+function clearTow() {
+  state.selected = null;
+  $("tow").replaceChildren(option("","No matching tows"));
+  $("tow").disabled = true;
+  $("day").textContent = "No matching tow";
+  $("share").hidden = true;
+  $("share").removeAttribute("href");
+  $("selected-dot").replaceChildren();
+  for (const id of ["depth","duration","distance"]) $(id).textContent = "—";
+  for (const id of ["coordinates","gear","temperatures","table-id","catch-count"]) $(id).textContent = "";
+  $("bars").replaceChildren();
+  const row = node("tr"), cell = node("td","No matching tow to display for this selection.");
+  cell.colSpan = 3;
+  row.append(cell);
+  $("rows").replaceChildren(row);
+}
+
 function showTows(id, updateLocation) {
   state.visible = filteredTows(state.tows,$("taxon").value);
   const dots = document.createDocumentFragment(), picks = [];
@@ -105,6 +122,22 @@ function showTows(id, updateLocation) {
   $("dots").replaceChildren(dots);
   $("tow").replaceChildren(...picks);
   $("count").textContent = state.visible.length + " of " + state.tows.length + " tows";
+  $("no-matches").hidden = state.visible.length > 0;
+  if (!state.visible.length) {
+    clearTow();
+    const message = "No " + $("year").value + " tow in this archive has a catch entry for " +
+                    taxonName(state.index.taxa,$("taxon").value) + ".";
+    $("no-matches-message").textContent = message;
+    $("status").textContent = message;
+    if (updateLocation) {
+      const link = new URL("./",root);
+      link.searchParams.set("year",$("year").value);
+      link.searchParams.set("taxon",$("taxon").value);
+      history.replaceState(null,"",link);
+    }
+    return;
+  }
+  $("tow").disabled = false;
   $("status").textContent = "Showing " + state.visible.length + " research tow starts from " + $("year").value + ".";
   selectTow(id,updateLocation);
 }
@@ -117,7 +150,9 @@ async function yearChange(year, id, code = "", updateLocation = true) {
     const rows = await data(year);
     if (state.pending !== ticket) return;
     state.tows = rows;
+    state.loadedYear = year;
     const present = new Set(rows.flatMap(tow => tow.catch.map(row => row[0])));
+    if (code && Object.hasOwn(state.index.taxa,code)) present.add(Number(code));
     const sorted = [...present].sort((a,b) => taxonName(state.index.taxa,a).localeCompare(taxonName(state.index.taxa,b)));
     $("taxon").replaceChildren(option("","All recorded taxa"),...sorted.map(value => option(value,taxonName(state.index.taxa,value))));
     if (code && present.has(Number(code))) $("taxon").value = code;
@@ -125,9 +160,10 @@ async function yearChange(year, id, code = "", updateLocation = true) {
     showTows(id,updateLocation);
   } catch {
     if (state.pending !== ticket) return;
-    if (state.selected) {
-      $("year").value = state.selected.day.slice(0,4);
-      $("tow").disabled = $("taxon").disabled = false;
+    if (state.loadedYear) {
+      $("year").value = state.loadedYear;
+      $("tow").disabled = state.visible.length === 0;
+      $("taxon").disabled = false;
     }
     $("status").textContent = "This year could not be loaded. Try selecting it again or open a survey tow log below.";
   }
@@ -135,6 +171,11 @@ async function yearChange(year, id, code = "", updateLocation = true) {
 
 $("year").addEventListener("change",() => yearChange($("year").value, null, $("taxon").value));
 $("taxon").addEventListener("change",() => showTows(state.selected?.id,true));
+$("show-all").addEventListener("click",() => {
+  $("taxon").value = "";
+  showTows(null,true);
+  $("taxon").focus();
+});
 $("tow").addEventListener("change",() => selectTow($("tow").value,true));
 $("map").addEventListener("click",e => {
   if ($("tow").disabled) return;
