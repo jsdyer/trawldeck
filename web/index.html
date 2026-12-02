@@ -3,38 +3,55 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143947">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
+  <title>Scotian Shelf and Bay of Fundy trawl survey catches | Trawl Deck · CoolCode</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
-  <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
-  <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
+<a class="skip" href="#main">Skip to survey</a>
+<header class="top"><div class="wrap nav"><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="#source">Data &amp; methods ↓</a></div></header>
+<main id="main" class="wrap">
+  <div class="intro"><h1>{{TITLE}}</h1><p>Open a research tow on the Scotian Shelf or in the Bay of Fundy. See what the net brought up, where the tow began and what the crew recorded.</p>{{COMMITMENTS}}</div>
+  <section aria-labelledby="chart-heading" class="deck">
+    <div class="chart-panel">
+      <div class="chart-top"><h2 id="chart-heading">Survey chart</h2><span id="period"><!-- period --></span></div>
+      <div class="controls">
+        <label>Survey year<select id="year" disabled></select></label>
+        <label>Catch contains<select id="taxon" disabled><option value="">All fish and invertebrates</option></select></label>
       </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
-    </section>
-    <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
-  </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
-</body>
-</html>
+      <div class="map-shell">
+        <svg id="map" viewBox="0 0 720 500" role="img" aria-labelledby="map-title map-desc">
+          <title id="map-title">Summer research tow starts</title><desc id="map-desc">Map of research tow starts. Choose any tow using the selector below the map.</desc>
+          <image href="./coast.svg" width="720" height="500"></image><g id="dots"></g><g id="selected-dot" pointer-events="none"></g>
+        </svg>
+        <span class="north" aria-hidden="true">↑ N</span>
+      </div>
+      <div class="legend"><span><i></i>Tow start</span><span><i class="ring"></i>Selected tow</span><span id="count"></span></div>
+    </div>
+    <div class="log">
+      <div class="log-head"><div><h2>Tow log</h2><p id="day">Select a tow</p></div><a id="share" href="#tow-picker" hidden>Link to this tow ↗</a></div>
+      <label id="tow-picker">Research tow<select id="tow" disabled></select></label>
+      <p id="coordinates"></p>
+      <div class="instruments"><div><span>Depth</span><strong id="depth">—</strong></div><div><span>Duration</span><strong id="duration">—</strong></div><div><span>Tow distance</span><strong id="distance">—</strong></div></div>
+      <div class="readings"><span id="gear"></span><span id="temperatures"></span></div>
+      <div class="catch-title"><h3>Catch by weight</h3><span>kg</span></div>
+      <ol id="bars" aria-label="Heaviest recorded catches"></ol>
+      <div class="bottom-line"><a href="#catch-table">Full catch table ↓</a><span id="catch-count"></span></div>
+    </div>
+  </section>
+  <p id="status" class="status" role="status">Loading survey records…</p>
+  <noscript><p>The interactive chart needs JavaScript. The <a href="./results/">survey tow logs</a> include the location, gear and complete catch tables as plain HTML.</p></noscript>
+  <section id="catch-table" class="records" aria-labelledby="catch-heading">
+    <div class="section-head"><h2 id="catch-heading">Catch table</h2><span id="table-id"></span></div>
+    <p>Each entry is a species or taxonomic group in this tow. Weights and piece counts follow DFO’s published values. Counts can be fractional.</p>
+    <div class="tablescroll"><table><thead><tr><th scope="col">Species or group</th><th scope="col">Weight (kg)</th><th scope="col">Pieces</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+  <section id="source" class="sources"><div><h2>Survey tow logs</h2><p>Start with a documented catch from the survey archive.</p><!-- featured-links --></div>
+    <div><h2>Data &amp; methods</h2><p><!-- coverage --> Each point marks the start of a tow. Selecting a taxon keeps tows with a matching catch entry, including recorded zeros. Missing measurements are labelled.</p><p>Gear, survey coverage and sampling effort vary across years. Individual catches describe a tow. Population trends require analysis of the survey design.</p><p><a href="https://open.canada.ca/data/en/dataset/1366e1f1-e2c8-4905-89ae-e10f1be0a164">Fisheries and Oceans Canada survey data ↗</a> · <a href="https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/">Natural Earth coastline ↗</a></p></div></section>
+  <!-- common-use-links -->
+</main>
+<footer class="wrap"><a href="{{SOURCE_URL}}">Source code &amp; refresh instructions</a> {{ISSUE_LINK}}</footer>
+</body></html>

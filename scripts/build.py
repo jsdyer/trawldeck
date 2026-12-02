@@ -9,6 +9,7 @@ import tempfile
 from urllib.parse import urlsplit
 
 from search_metadata import add_search_metadata
+from tow_pages import CONFIG, tow_pages
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -17,7 +18,7 @@ SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 def metadata(root=ROOT):
     tool = json.loads((root / "tool.json").read_text(encoding="utf-8"))
     required = {"id", "title", "description", "category", "tags", "icon", "url", "source", "hosting", "access", "data_info"}
-    if not isinstance(tool, dict) or set(tool) != required:
+    if not isinstance(tool, dict) or set(tool) - {"result_directory"} != required:
         raise ValueError("tool.json has missing or unknown fields")
     for key in required - {"tags", "data_info"}:
         if not isinstance(tool[key], str) or not tool[key].strip():
@@ -65,7 +66,7 @@ def read_common_pages(root):
     return entries
 
 
-def render_page(page, tool, asset_prefix):
+def render_page(page, tool, asset_prefix, datasets=()):
     page = page.replace("{{ASSET_PREFIX}}", asset_prefix)
     for token, key in {"TITLE": "title", "DESCRIPTION": "description", "TOOL_ID": "id", "SOURCE_URL": "source"}.items():
         placeholder = "{{" + token + "}}"
@@ -89,7 +90,7 @@ def render_page(page, tool, asset_prefix):
         page = page.replace(placeholder, markup if on_coolcode else "")
     if re.search(r"\{\{[A-Z_]+\}\}", page):
         raise ValueError("Unresolved template placeholder in web/index.html")
-    return add_search_metadata(page, tool)
+    return add_search_metadata(page, tool, category="EducationalApplication", datasets=datasets)
 
 
 def build(root=ROOT):
@@ -105,13 +106,26 @@ def build(root=ROOT):
         shutil.copytree(web, stage)
         index = stage / "index.html"
         page = index.read_text(encoding="utf-8")
+        for marker, value in tow_pages(root, stage, tool, render_page).items():
+            page = page.replace(marker, value)
         common = read_common_pages(root)
         links = ' · '.join(f'<a href="./{entry["slug"]}/">{escape(entry["title"])}</a>' for entry in common)
         marker = "<!-- common-use-links -->"
         if common and marker not in page:
             raise ValueError("Add the common-use-links marker to the main page")
         page = page.replace(marker, f'<nav aria-label="Common uses">{links}</nav>' if common else "")
-        index.write_text(render_page(page, tool, "./"), encoding="utf-8")
+        status = json.loads((web / "data/status.json").read_text())
+        dataset = {
+            "@type": "Dataset", "@id": CONFIG["source"] + "#dataset",
+            "name": "Maritimes Summer Research Vessel Surveys",
+            "description": tool["data_info"]["detail"], "url": CONFIG["source"],
+            "creator": {"@type": "Organization", "name": "Fisheries and Oceans Canada"},
+            "license": "https://open.canada.ca/en/open-government-licence-canada",
+            "temporalCoverage": f'{status["start"]}/{status["through"]}',
+            "distribution": {"@type": "DataDownload", "contentUrl": status["archive"],
+                             "encodingFormat": "application/zip"},
+        }
+        index.write_text(render_page(page, tool, "./", [dataset]), encoding="utf-8")
         for entry in common:
             directory = stage / entry["slug"]
             if directory.exists():

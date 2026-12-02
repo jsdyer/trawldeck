@@ -1,0 +1,10 @@
+{
+  "source": "https://open.canada.ca/data/en/dataset/1366e1f1-e2c8-4905-89ae-e10f1be0a164",
+  "archive": "https://api-proxy.edh-cde.dfo-mpo.gc.ca/catalogue/records/1366e1f1-e2c8-4905-89ae-e10f1be0a164/attachments/SUMMER_csv.zip",
+  "default": "ATC1970175-1",
+  "logs": [
+    {"id": "ATC1970175-1", "slug":"bay-of-fundy-1970", "title":"Atlantic cod in the Bay of Fundy, July 1970"},
+    {"id": "ATC1970175-44", "slug":"scotian-shelf-1970", "title":"A deep-water Scotian Shelf tow, July 1970"},
+    {"id": "TEL2023010-1", "slug":"scotian-shelf-2023", "title":"Redfish on the Scotian Shelf, June 2023"}
+  ]
+}

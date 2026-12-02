@@ -1,16 +1,28 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "trawldeck",
+  "title": "Trawl Deck",
+  "description": "Explore Scotian Shelf and Bay of Fundy research trawls by year, location and catch. Open a tow to see its gear, depth and recorded species weights.",
+  "category": "places",
+  "tags": [
+    "Scotian Shelf",
+    "Bay of Fundy",
+    "DFO",
+    "trawl survey",
+    "fish",
+    "marine ecology",
+    "Nova Scotia"
+  ],
+  "icon": "map",
+  "url": "/trawldeck/",
+  "source": "https://github.com/jsdyer/trawldeck",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "Fisheries and Oceans Canada summer research vessel tow and catch tables for the Scotian Shelf, Bay of Fundy and adjacent waters."
+  },
+  "result_directory": {
+    "path": "results/",
+    "title": "Maritimes survey tow logs"
   }
 }

@@ -1,16 +1,14 @@
-"""Exercise the built starter at a project subpath in Chromium."""
+"""Check the real, built survey chart and plain HTML tow logs at a project subpath."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import os
 from pathlib import Path
 import shutil
 import tempfile
-import sys
 import threading
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-from build import build
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -19,55 +17,54 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 
 def main():
-    screenshots = ROOT / "browser-checks"
-    screenshots.mkdir(exist_ok=True)
+    screens = ROOT / "browser-checks"
+    screens.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as temporary:
-        shutil.copytree(ROOT / "dist", Path(temporary) / "example-tool")
-        example = Path(temporary) / "preset-fixture"
-        example.mkdir()
-        shutil.copytree(ROOT / "web", example / "web")
-        shutil.copytree(ROOT / "examples/common-pages", example / "common-pages")
-        for name in ("tool.json", "README.md"):
-            shutil.copyfile(ROOT / name, example / name)
-        build(example)
-        server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=temporary))
-        threading.Thread(target=server.serve_forever, daemon=True).start()
+        shutil.copytree(ROOT / "dist", Path(temporary) / "trawldeck")
+        server = ThreadingHTTPServer(("127.0.0.1",0), partial(QuietHandler,directory=temporary))
+        threading.Thread(target=server.serve_forever,daemon=True).start()
+        url = f"http://127.0.0.1:{server.server_port}/trawldeck/"
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
-                page = browser.new_page(viewport={"width": 1280, "height": 1000})
+                browser = p.chromium.launch(executable_path=os.environ.get("CHROME_BINARY"))
+                page = browser.new_page(viewport={"width":1280,"height":930})
                 errors = []
-                page.on("pageerror", lambda error: errors.append(str(error)))
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").input_value() == "Halifax\nLangley\nHalifax\nVancouver"
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert "1 duplicate removed" in page.locator("#status").inner_text()
-                page.locator("#input").fill('<img src=x onerror="alert(1)">\n<img src=x onerror="alert(1)">')
-                assert page.locator("#output").input_value() == '<img src=x onerror="alert(1)">'
-                assert page.locator("img").count() == 0
-                page.locator("#clear").click()
-                assert page.locator("#output").input_value() == ""
-                assert "Paste one item per line" in page.locator("#status").inner_text()
-                page.locator("#sample").click()
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
-                page.set_viewport_size({"width": 390, "height": 844})
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").bounding_box()["y"] < 844
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-                page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
-                page.goto(f"http://127.0.0.1:{server.server_port}/preset-fixture/dist/remove-duplicate-cities/")
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                page.locator("#input").fill("Surrey\nSurrey\nOttawa")
-                assert page.locator("#output").input_value() == "Surrey\nOttawa"
-                page.get_by_role("button", name="Restore example").click()
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
+                page.on("pageerror",lambda e: errors.append(str(e)))
+                page.goto(url)
+                page.wait_for_function("document.querySelector('#tow').value === 'ATC1970175-1'")
+                assert page.locator("#depth").inner_text() == "85.954 m"
+                assert "44.891" in page.locator("#bars").inner_text()
+                assert page.locator("#dots circle").count() > 100
+                page.screenshot(path=str(screens/"desktop.png"))
+                page.locator("#taxon").select_option("10")
+                assert page.locator("#tow option").count() < 140
+                page.locator("#year").select_option("2023")
+                page.wait_for_function("document.querySelector('#tow').value.startsWith('TEL2023')")
+                page.locator("#taxon").select_option("")
+                page.locator("#tow").select_option("TEL2023010-1")
+                assert "Not recorded" in page.locator("#temperatures").inner_text()
+                target = page.locator("#share").get_attribute("href")
+                page.goto(target)
+                page.wait_for_function("document.querySelector('#tow').value === 'TEL2023010-1'")
+                page.set_viewport_size({"width":360,"height":800})
+                page.goto(url)
+                page.wait_for_selector("#dots circle")
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                assert page.locator("#year").bounding_box()["y"] < 800
+                page.screenshot(path=str(screens/"mobile.png"),full_page=True)
+                page.locator("#tow").select_option("ATC1970175-44")
+                assert "235.915 m" in page.locator("#depth").inner_text()
+                page.locator("#dots circle").nth(4).click(force=True)
+                assert page.locator("#tow").input_value() != "ATC1970175-44"
+                plain = browser.new_context(java_script_enabled=False).new_page()
+                plain.goto(url+"results/bay-of-fundy-1970/")
+                assert "44.891" in plain.locator("tbody").inner_text()
+                assert plain.get_by_text("Open this tow on the chart").count() == 1
                 assert not errors, errors
                 browser.close()
-            print("Browser checks passed: project subpath, sample, clear, safe text and mobile layout")
         finally:
             server.shutdown()
+    print("Desktop, mobile, map, taxon and year filters, shared tow, missing measurements and static log checked.")
 
 
 if __name__ == "__main__":
