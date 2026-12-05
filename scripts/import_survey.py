@@ -5,17 +5,22 @@ import hashlib
 import io
 import json
 import math
-import re
-import shutil
 import tempfile
 from collections import defaultdict
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / "config/survey.json").read_text())
+MAX_ARCHIVE_BYTES = 16_000_000
+MAX_TABLE_BYTES = 80_000_000
+REQUIRED_FIELDS = {
+    "GSINF": "MISSION SETNO SDATE STRAT SLAT SLONG DUR DIST DEPTH SURF_TEMP BOTT_TEMP GEARDESC",
+    "GSCAT": "MISSION SETNO SPEC TOTWGT TOTNO",
+    "GSSPECIES": "SCI_NAME COMM CODE",
+}
 
 
 def number(value):
@@ -28,11 +33,17 @@ def number(value):
 
 
 def table(archive, name):
-    members = [p for p in archive.namelist() if p.upper().endswith("_" + name + ".CSV")]
+    members = [member for member in archive.infolist() if member.filename.upper().endswith("_" + name + ".CSV")]
     if len(members) != 1:
         raise ValueError(f"Expected one {name} table")
+    if members[0].file_size > MAX_TABLE_BYTES:
+        raise ValueError(f"The {name} table exceeds the size limit")
     with archive.open(members[0]) as handle:
-        yield from csv.DictReader(io.TextIOWrapper(handle, encoding="utf-8-sig"))
+        records = csv.DictReader(io.TextIOWrapper(handle, encoding="utf-8-sig", newline=""))
+        fields = records.fieldnames or []
+        if len(set(fields)) != len(fields) or not set(REQUIRED_FIELDS[name].split()).issubset(fields):
+            raise ValueError(f"DFO changed the {name} columns")
+        yield from records
 
 
 def write(path, data):
@@ -99,27 +110,56 @@ def transform(raw, directory, retrieved):
               sha256=hashlib.sha256(raw).hexdigest(), archive=CONFIG["archive"]))
 
 
+def publish(raw, target, retrieved, online):
+    previous_path = target / "status.json"
+    before = json.loads(previous_path.read_text()) if previous_path.exists() else {}
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=target.parent) as temporary:
+        stage = Path(temporary) / "data"
+        stage.mkdir()
+        transform(raw, stage, retrieved)
+        receipt_path = stage / "status.json"
+        receipt = json.loads(receipt_path.read_text())
+        if before:
+            old_years = json.loads((target / "index.json").read_text())["years"]
+            new_years = json.loads((stage / "index.json").read_text())["years"]
+            if (not set(old_years).issubset(new_years) or receipt["through"] < before["through"] or receipt["start"] > before["start"]
+                    or receipt["records"] < before["records"] * 0.9 or receipt["catches"] < before["catches"] * 0.9):
+                raise ValueError("The archive lost previously published coverage. Review the source before replacing it.")
+        if receipt["sha256"] == before.get("sha256") and receipt["archive"] == before.get("archive"):
+            receipt["retrieved"] = before["retrieved"]
+            if before.get("checked_at"):
+                receipt["checked_at"] = before["checked_at"]
+        if online:
+            receipt["checked_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        write(receipt_path, receipt)
+        backup = stage.with_name("previous")
+        if target.exists():
+            target.replace(backup)
+        try:
+            stage.replace(target)
+        except OSError:
+            if backup.exists():
+                backup.replace(target)
+            raise
+    return receipt
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--zip", type=Path, help="Read a previously downloaded SUMMER archive")
-    parser.add_argument("--retrieved", default=date.today().isoformat(), help="Actual archive retrieval date")
+    parser.add_argument("--retrieved", default=datetime.now(timezone.utc).date().isoformat(), help="Actual archive retrieval date")
     args = parser.parse_args()
     if args.zip:
-        raw = args.zip.read_bytes()
+        with args.zip.open("rb") as response:
+            raw = response.read(MAX_ARCHIVE_BYTES + 1)
     else:
-        with urlopen(CONFIG["archive"], timeout=90) as response:
-            raw = response.read()
-    with tempfile.TemporaryDirectory() as temporary:
-        stage = Path(temporary)
-        transform(raw, stage, args.retrieved)
-        target = ROOT / "web/data"
-        target.mkdir(exist_ok=True)
-        for path in stage.iterdir():
-            shutil.copyfile(path, target / path.name)
-        for path in target.glob("[0-9][0-9][0-9][0-9].json"):
-            if not (stage / path.name).exists():
-                path.unlink()
-        print((target / "status.json").read_text().strip())
+        request = Request(CONFIG["archive"], headers={"User-Agent": "CoolCode Trawl Deck archive importer"})
+        with urlopen(request, timeout=90) as response:
+            raw = response.read(MAX_ARCHIVE_BYTES + 1)
+    if len(raw) > MAX_ARCHIVE_BYTES:
+        raise ValueError("DFO ZIP exceeds the 16 MB download limit")
+    print(json.dumps(publish(raw, ROOT / "web/data", args.retrieved, online=args.zip is None)))
 
 
 if __name__ == "__main__":

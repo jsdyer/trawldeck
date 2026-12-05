@@ -68,7 +68,9 @@ def tow_pages(root, stage, tool, render):
         (stage / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + entries + '</urlset>\n')
     homepage_links = "<ul>" + "".join(f'<li><a href="./results/{slug}/">{escape(title)}</a></li>' for slug,title in links) + '</ul><a href="./results/">All featured tow logs →</a>'
     coverage = (f'This archive holds {summary["records"]:,} tow starts between {summary["start"]} and {summary["through"]}, '
-                f'with {summary["catches"]:,} identified catch entries. The CSV was retrieved {summary["retrieved"]}.')
+                f'with {summary["catches"]:,} identified catch entries. The current archive was retrieved {escape(summary["retrieved"])}.')
+    if summary.get("checked_at"):
+        coverage += f' CoolCode last checked the DFO archive on {escape(summary["checked_at"][:10])} (UTC).'
     return {"<!-- featured-links -->":homepage_links, "<!-- period -->":f'{summary["start"][:4]}–{summary["through"][:4]}',
             "<!-- coverage -->":coverage}
 
