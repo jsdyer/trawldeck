@@ -29,7 +29,7 @@ jobs:
         with:
           ref: ${{ github.ref == 'refs/heads/main' && 'main' || github.ref }}
           persist-credentials: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh)) }}
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - uses: actions/setup-node@v6
