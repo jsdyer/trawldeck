@@ -2,6 +2,7 @@
 from datetime import date
 from html import escape
 import json
+from history import histories, comparison
 from pathlib import Path
 
 CONFIG = json.loads((Path(__file__).resolve().parents[1] / "config/survey.json").read_text())
@@ -26,6 +27,15 @@ def tow_pages(root, stage, tool, render):
     canonical = "https://coolcode.ca" + tool["url"]
     is_official = tool["source"] == "https://github.com/jsdyer/" + tool["id"]
     urls = [canonical,canonical + "results/"]
+    history = histories(data,stage,CONFIG)
+    slug = "cod-and-lobster"
+    title = "How often did survey nets bring up cod and lobster off Nova Scotia?"
+    target = folder / slug
+    target.mkdir()
+    info = dict(tool,title=title,description="Compare the share of summer research tows reporting Atlantic cod and American lobster. Open each year on a map.",url=tool["url"]+"results/"+slug+"/")
+    (target / "index.html").write_text(render(detail(comparison(history)),info,"../../"))
+    links.append((slug,title))
+    urls.append(canonical+"results/"+slug+"/")
     for item in CONFIG["logs"]:
         year = item["id"][3:7]
         tows = read(data / (year + ".json"))
@@ -34,7 +44,7 @@ def tow_pages(root, stage, tool, render):
         rows = []
         for code,mass,pieces in sorted(tow["catch"], key=lambda r: -(r[1] if r[1] is not None else -1)):
             common, sci = taxa[str(code)]
-            name = escape(common or sci or str(code))
+            name = f'<a href="../../?year={year}&amp;tow={tow["id"]}&amp;taxon={code}#explore">{escape(common or sci or str(code))}</a>'
             if common and sci:
                 name += "<small>" + escape(sci) + "</small>"
             rows.append(f"<tr><td>{name}</td><td>{label(mass)}</td><td>{label(pieces)}</td></tr>")

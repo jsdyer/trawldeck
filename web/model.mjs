@@ -32,3 +32,25 @@ export function coordinates(tow) {
 export function dateLabel(day) {
   return new Intl.DateTimeFormat("en-CA", {year:"numeric", month:"long", day:"numeric", timeZone:"UTC"}).format(new Date(day + "T12:00:00Z"));
 }
+
+// Each DFO code appears at most once in a tow. Keep zero and missing distinct.
+export function entry(tow, code) {
+  return tow.catch.find(row => String(row[0]) === String(code));
+}
+
+export function share(row) {
+  return row.total ? 100 * (row.positive || 0) / row.total : null;
+}
+
+export function largestTow(tows, code) {
+  let best = null, max = 0;
+  for (const tow of tows) {
+    const weight = entry(tow, code)?.[1];
+    if (weight > max) { max = weight; best = tow; }
+  }
+  return best;
+}
+
+export function radius(kg, max) {
+  return kg > 0 && max > 0 ? Math.max(3.6, 15 * Math.sqrt(kg / max)) : 3.6;
+}

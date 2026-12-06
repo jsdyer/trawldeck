@@ -34,6 +34,27 @@ def main():
                 page.wait_for_function("document.querySelector('#tow').value === 'ATC1970175-1'")
                 assert page.locator("#depth").inner_text() == "85.954 m"
                 assert "44.891" in page.locator("#bars").inner_text()
+                page.wait_for_selector("#timeline")
+                assert "99 of 134" in page.inner_text("#insight")
+                assert page.locator("#summers button").count() >= 54
+                assert "2021" in page.inner_text("#coverage-warning")
+                page.locator("#summers button").first.focus()
+                page.keyboard.press("ArrowRight")
+                page.wait_for_function("document.activeElement.title.startsWith('1971')")
+                page.get_by_role("button", name="Lobster",exact=True).click()
+                page.locator("#summers button[title^='2023']").click()
+                page.wait_for_function("document.querySelector('#insight').textContent.includes('85 of 225')")
+                page.get_by_role("button",name="Largest across all summers").click()
+                page.wait_for_function("document.querySelector('#tow').value === 'TEL2018023-62'")
+                assert "615.592" in page.inner_text("#map-result")
+                page.reload()
+                page.wait_for_selector("#timeline")
+                assert page.locator("#taxon").input_value() == "2550"
+                page.locator("#rows tr.highlight button").first.click()
+                assert page.locator("#tow").input_value() == "TEL2018023-62"
+                page.goto(url+"?year=1970&tow=ATC1970175-1")
+                page.wait_for_selector("#dots circle")
+                assert page.locator("#taxon").input_value()==""
                 assert page.locator("#dots circle").count() > 100
                 page.screenshot(path=str(screens/"desktop.png"))
                 page.locator("#taxon").select_option("10")
@@ -54,6 +75,9 @@ def main():
                 page.reload()
                 page.wait_for_selector("#no-matches")
                 assert page.locator("#taxon").input_value() == "351"
+                page.locator("#next-match button").click()
+                page.wait_for_function("!document.querySelector('#tow').disabled")
+                assert page.locator("#taxon").input_value()=="351"
                 page.locator("#year").select_option("2021")
                 page.wait_for_function("document.querySelector('#status').textContent.includes('No 2021 tow')")
                 page.locator("#year").select_option("2023")
@@ -80,6 +104,7 @@ def main():
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 assert page.locator("#year").bounding_box()["y"] < 800
                 page.screenshot(path=str(screens/"mobile.png"),full_page=True)
+                page.get_by_role("button",name="All tows",exact=True).click()
                 page.locator("#tow").select_option("ATC1970175-44")
                 assert "235.915 m" in page.locator("#depth").inner_text()
                 page.locator("#dots circle").nth(4).click(force=True)
@@ -88,6 +113,10 @@ def main():
                 plain.goto(url+"results/bay-of-fundy-1970/")
                 assert "44.891" in plain.locator("tbody").inner_text()
                 assert plain.get_by_text("Open this tow on the chart").count() == 1
+                plain.goto(url+"results/cod-and-lobster/")
+                assert "99 of 134" in plain.inner_text("main")
+                assert "85 · 37.8%" in plain.inner_text("main")
+                assert len(plain.locator("tbody tr").all()) >= 54
                 assert not errors, errors
                 browser.close()
         finally:

@@ -1,7 +1,7 @@
 {
   "id": "trawldeck",
   "title": "Trawl Deck",
-  "description": "Explore Scotian Shelf and Bay of Fundy research trawls by year, location and catch. Open a tow to see its gear, depth and recorded species weights.",
+  "description": "See which research nets brought up cod, lobster, squid or octopus off Nova Scotia. Compare summers, map the catches and read individual tow logs.",
   "category": "places",
   "tags": [
     "Scotian Shelf",
@@ -10,7 +10,14 @@
     "trawl survey",
     "fish",
     "marine ecology",
-    "Nova Scotia"
+    "Nova Scotia",
+    "Atlantic cod",
+    "American lobster",
+    "snow crab",
+    "octopus",
+    "squid",
+    "halibut",
+    "haddock"
   ],
   "icon": "map",
   "url": "/trawldeck/",

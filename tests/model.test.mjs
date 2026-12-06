@@ -20,3 +20,19 @@ test("north-west and south-east survey chart bounds map to box corners", () => {
   assert.deepEqual(coordinates({lon:-69,lat:47.7}),[0,0]);
   assert.ok(Math.abs(coordinates({lon:-56.6,lat:41.65})[1]-500)<1e-6);
 });
+
+import {entry,largestTow,radius,share} from "../web/model.mjs";
+test("weight sizing stays within the map scale and only ranks positive weights for the chosen code",()=>{
+  const tows = [{catch:[[1,null,8],[2,800,1]]},{catch:[[1,0,1]]},{catch:[[1,12,3]]}];
+  assert.equal(entry(tows[0],"1")[1],null);
+  assert.equal(largestTow(tows,"1"),tows[2]);
+  assert.equal(largestTow(tows.slice(0,2),"1"),null);
+  assert.equal(radius(null,12),3.6);
+  assert.equal(radius(3,12),7.5);
+  assert.equal(radius(12,12),15);
+});
+test("an unlisted code has no positive tows, and the denominator includes the entire survey",()=>{
+  assert.equal(share({total:4,positive:1,entries:2}),25);
+  assert.equal(share({total:4}),0);
+  assert.equal(share({total:0}),null);
+});

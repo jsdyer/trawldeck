@@ -7,20 +7,23 @@
   <meta name="description" content="{{DESCRIPTION}}">
   <title>Scotian Shelf and Bay of Fundy trawl survey catches | Trawl Deck · CoolCode</title>
   <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs"></script>
+  <script type="module" src="./app.mjs?v=2"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
 <a class="skip" href="#main">Skip to survey</a>
 <header class="top"><div class="wrap nav"><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="#source">Data &amp; methods ↓</a></div></header>
 <main id="main" class="wrap">
-  <div class="intro"><h1>{{TITLE}}</h1><p>Open a research tow on the Scotian Shelf or in the Bay of Fundy. See what the net brought up, where the tow began and what the crew recorded.</p>{{COMMITMENTS}}</div>
+  <div class="intro"><h1>{{TITLE}}</h1><p>What came up in the net off Nova Scotia? Each dot marks where a research vessel started dragging a net. Each drag of the net is one tow.</p>{{COMMITMENTS}}</div>
+  <nav class="jump" aria-label="Explore catches"><a href="./results/cod-and-lobster/">Did crews find lobster more often than cod?</a> · <a href="./results/mixed-catch-2019/">58 entries in one net</a> · <a href="./results/deep-tow-2020/">Down to 377 metres</a></nav>
+  <div id="explore">
+    <div id="shortcuts" aria-label="Try a catch" role="group"></div>
   <section aria-labelledby="chart-heading" class="deck">
     <div class="chart-panel">
-      <div class="chart-top"><h2 id="chart-heading">Survey chart</h2><span id="period"><!-- period --></span></div>
+      <div class="chart-top"><h2 id="chart-heading">Where did they fish?</h2><span id="period"><!-- period --></span></div>
       <div class="controls">
         <label>Survey year<select id="year" disabled></select></label>
-        <label>Catch contains<select id="taxon" disabled><option value="">All fish and invertebrates</option></select></label>
+        <label>Fish or other catch<select id="taxon" disabled><option value="">All fish and invertebrates</option></select></label>
       </div>
       <div class="map-shell">
         <svg id="map" viewBox="0 0 720 500" role="img" aria-labelledby="map-title map-desc">
@@ -29,29 +32,49 @@
         </svg>
         <span class="north" aria-hidden="true">↑ N</span>
       </div>
-      <div class="legend"><span><i></i>Tow start</span><span><i class="ring"></i>Selected tow</span><span id="count"></span></div>
-      <div id="no-matches" hidden><p id="no-matches-message"></p><button id="show-all" type="button">Show all tows this year</button></div>
+      <div class="legend"><span><i></i><span id="dot-label">Tow start</span></span><span><i class="ring"></i>Selected tow</span><span id="count"></span></div>
+      <p id="map-note">Choose a dot to read the tow log below.</p><p id="map-result" aria-live="polite"></p><a href="#log" class="log-link">Read selected tow ↓</a> <a class="history-link" href="#history">Compare summers ↓</a>
+      <div id="no-matches" hidden><p id="no-matches-message"></p><span id="next-match"></span> <button id="show-all" type="button">Show all tows this year</button></div>
     </div>
+    <section id="history" aria-label="Summer catch history">
+      <h2 id="species">Follow a catch through the years</h2>
+      <p id="latin"></p>
+      <p id="insight" aria-live="polite"></p>
+      <div id="timeline" hidden>
+        <h3>Share of all tows with a positive weight or count</h3>
+        <div class="plot"><div id="scale" aria-hidden="true"></div><div id="summers" role="group" aria-label="Choose a survey summer. Use left and right arrows to change year."></div></div>
+        <div id="ticks" aria-hidden="true"></div>
+        <p class="hint">Pick a year to redraw the map. Orange marks your summer. You can also select an exact year in the table below.</p>
+        <p id="coverage-warning"></p>
+        <div id="best"></div>
+        <p class="caution">Crews changed gear and sampled different places. A blank catch record cannot prove an animal was absent. These percentages describe the survey and cannot measure the size of a population.</p>
+        <details><summary>Annual counts and percentages</summary><div class="tablescroll"><table class="comparison"><thead><tr><th>Year</th><th>Positive</th><th>All tows</th><th>Share</th></tr></thead><tbody id="annual"></tbody></table></div></details>
+      </div>
+      <a class="compare" href="./results/cod-and-lobster/">Compare cod and lobster on one chart →</a>
+    </section>
+  </section>
+  </div>
+  <p id="status" class="status" role="status">Loading survey records…</p>
+  <section id="log" class="deck logbook" aria-label="Selected tow and catch">
     <div class="log">
       <div class="log-head"><div><h2>Tow log</h2><p id="day">Select a tow</p></div><a id="share" href="#tow-picker" hidden>Link to this tow ↗</a></div>
       <label id="tow-picker">Research tow<select id="tow" disabled></select></label>
-      <p id="coordinates"></p>
+      <p id="focus-catch"></p><p id="coordinates"></p>
       <div class="instruments"><div><span>Depth</span><strong id="depth">—</strong></div><div><span>Duration</span><strong id="duration">—</strong></div><div><span>Tow distance</span><strong id="distance">—</strong></div></div>
       <div class="readings"><span id="gear"></span><span id="temperatures"></span></div>
       <div class="catch-title"><h3>Catch by weight</h3><span>kg</span></div>
       <ol id="bars" aria-label="Heaviest recorded catches"></ol>
       <div class="bottom-line"><a href="#catch-table">Full catch table ↓</a><span id="catch-count"></span></div>
     </div>
-  </section>
-  <p id="status" class="status" role="status">Loading survey records…</p>
   <noscript><p>The interactive chart needs JavaScript. The <a href="./results/">survey tow logs</a> include the location, gear and complete catch tables as plain HTML.</p></noscript>
   <section id="catch-table" class="records" aria-labelledby="catch-heading">
     <div class="section-head"><h2 id="catch-heading">Catch table</h2><span id="table-id"></span></div>
-    <p>Each entry is a species or taxonomic group in this tow. Weights and piece counts follow DFO’s published values. Counts can be fractional.</p>
+    <p>Choose a name to follow it across summers. DFO reports some fractional counts. Read these as published survey values, even when they differ from a literal count of animals.</p>
     <div class="tablescroll"><table><thead><tr><th scope="col">Species or group</th><th scope="col">Weight (kg)</th><th scope="col">Pieces</th></tr></thead><tbody id="rows"></tbody></table></div>
   </section>
+  </section>
   <section id="source" class="sources"><div><h2>Survey tow logs</h2><p>Start with a documented catch from the survey archive.</p><!-- featured-links --></div>
-    <div><h2>Data &amp; methods</h2><p data-coolcode-data-date><!-- coverage --> Each point marks the start of a tow. Selecting a taxon keeps tows with a matching catch entry, including recorded zeros. Missing measurements are labelled.</p><p>Gear, survey coverage and sampling effort vary across years. Individual catches describe a tow. Population trends require analysis of the survey design.</p><p><a href="https://open.canada.ca/data/en/dataset/1366e1f1-e2c8-4905-89ae-e10f1be0a164">Fisheries and Oceans Canada survey data ↗</a> · <a href="https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/">Natural Earth coastline ↗</a></p></div></section>
+    <div><h2>Data &amp; methods</h2><p data-coolcode-data-date><!-- coverage --> Each point marks the start of a tow. The map keeps tows with a matching entry, including zero and missing measurements. The history counts only tows with a positive weight or piece count and divides by all archived tows that summer. A tow counts once per DFO code. Similar names can have separate codes.</p><p>Gear, survey coverage and sampling effort vary across years. Individual catches describe a tow. Population trends require analysis of the survey design.</p><p><a href="https://open.canada.ca/data/en/dataset/1366e1f1-e2c8-4905-89ae-e10f1be0a164">Fisheries and Oceans Canada survey data ↗</a> · <a href="https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/">Natural Earth coastline ↗</a></p></div></section>
   <!-- common-use-links -->
 </main>
 <footer class="wrap"><a href="{{SOURCE_URL}}">Source code &amp; refresh instructions</a> {{ISSUE_LINK}}</footer>

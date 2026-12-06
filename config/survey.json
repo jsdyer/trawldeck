@@ -3,8 +3,61 @@
   "archive": "https://api-proxy.edh-cde.dfo-mpo.gc.ca/catalogue/records/1366e1f1-e2c8-4905-89ae-e10f1be0a164/attachments/SUMMER_csv.zip",
   "default": "ATC1970175-1",
   "logs": [
-    {"id": "ATC1970175-1", "slug":"bay-of-fundy-1970", "title":"Atlantic cod in the Bay of Fundy, July 1970"},
-    {"id": "ATC1970175-44", "slug":"scotian-shelf-1970", "title":"A deep-water Scotian Shelf tow, July 1970"},
-    {"id": "TEL2023010-1", "slug":"scotian-shelf-2023", "title":"Redfish on the Scotian Shelf, June 2023"}
-  ]
+    {
+      "id": "ATC1970175-1",
+      "slug": "bay-of-fundy-1970",
+      "title": "Atlantic cod in the Bay of Fundy, July 1970"
+    },
+    {
+      "id": "ATC1970175-44",
+      "slug": "scotian-shelf-1970",
+      "title": "A deep-water Scotian Shelf tow, July 1970"
+    },
+    {
+      "id": "TEL2023010-1",
+      "slug": "scotian-shelf-2023",
+      "title": "Redfish on the Scotian Shelf, June 2023"
+    },
+    {
+      "id": "HAM1982081-27",
+      "slug": "atlantic-cod-1982",
+      "title": "A reported 6,732 kg of Atlantic cod in one 1982 tow"
+    },
+    {
+      "id": "TEL2018023-62",
+      "slug": "lobster-2018",
+      "title": "American lobster in a July 2018 tow"
+    },
+    {
+      "id": "NED2000431-72",
+      "slug": "octopus-2000",
+      "title": "An octopus entry over 100 kg in July 2000"
+    },
+    {
+      "id": "NED2017020-116",
+      "slug": "squid-2017",
+      "title": "A tonne of short-fin squid in July 2017"
+    },
+    {
+      "id": "NED2019030-215",
+      "slug": "mixed-catch-2019",
+      "title": "What turns up together? A tow with 58 catch entries"
+    },
+    {
+      "id": "NED2020025-170",
+      "slug": "deep-tow-2020",
+      "title": "What did the crew find at 377 metres?"
+    }
+  ],
+  "default_code": 10,
+  "shortcuts": {
+    "10": "Atlantic cod",
+    "2550": "Lobster",
+    "2526": "Snow crab",
+    "4521": "Octopus",
+    "4511": "Squid",
+    "50": "Wolffish",
+    "30": "Halibut",
+    "11": "Haddock"
+  }
 }

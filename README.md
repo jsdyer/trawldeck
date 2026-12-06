@@ -1,11 +1,11 @@
 # Trawl Deck
 
-[Explore the survey chart](https://coolcode.ca/trawldeck/) · [Read a tow log](https://coolcode.ca/trawldeck/results/)
+[Explore the survey chart](https://coolcode.ca/trawldeck/) · [Compare cod and lobster](https://coolcode.ca/trawldeck/results/cod-and-lobster/) · [Read a tow log](https://coolcode.ca/trawldeck/results/)
 
 Select a year, taxon and tow in Fisheries and Oceans Canada's Maritimes Summer Research Vessel Survey archive. The chart plots reported start coordinates. Each tow log displays the recorded gear, depth, duration, distance, temperatures and published catch table. A permanent link reopens any chosen tow.
 
 <!-- coolcode:guide -->
-Choose a summer and a fish or invertebrate to map tows with a corresponding catch entry. Click a start point or choose a mission and set from the tow list to inspect weights and surface and bottom temperatures. The archive includes published zeros, missing measurements and some fractional piece counts.
+Try American lobster in 1970 and 2023. Pick a bar to change summers, then open the largest recorded weight or choose a dot to read the tow log. Follow any catch table name across the archive. Check how many tows underlie each percentage, especially the two in 2021.
 <!-- /coolcode:guide -->
 
 ## Sources and interpretation
@@ -16,11 +16,15 @@ The source archive's included spreadsheet defines `GSINF.DEPTH` in metres, `DUR`
 
 The app joins the tables on both `MISSION` and `SETNO`, then resolves `GSCAT.SPEC` through `GSSPECIES.CODE`. The initial archive had 9,437 unique tows across 54 summers, 139,465 identified catch rows and two blank catch rows with no code, weight or count. Conditions measure each tow, so the map uses its start point, not a reconstructed path. For population estimates, DFO uses survey design, strata and other adjustments. The initial CSV ended August 7, 2023. The latest available observation date appears on the tool and in its data receipt. DFO publishes subsequent survey reports separately.
 
-All survey filtering runs locally. Opening a new year fetches its static file from CoolCode. Each tow link encodes year, tow ID and any taxon filter in the URL. Reading a link sends its query to the site as part of the normal page request.
+The history counts a tow once for a DFO code if its reported weight or piece count exceeds zero. A zero weight with a positive piece count qualifies. The denominator includes every archived tow that summer, even one without an identified catch. Map dots include all matching entries, with radius proportional to the square root of reported weight relative to the largest in that year and a minimum visible size for small, missing or zero values. Largest means the largest positive reported weight for that code in one tow, with ties opening the first in file order. A code may group animals or overlap another code. Changes in reporting, places sampled, gear or effort can move these shares. They cannot establish changes in population size.
+
+The build creates one small annual history file per observed code from the same year tables as the map. The cod and lobster comparison uses DFO codes 10 and 2550. Its static table links every year back to the matching map. The nine selected logs and the comparison remain readable without JavaScript.
+
+All survey filtering runs locally. Opening a new year or species fetches its static file from CoolCode. Each tow link encodes year, tow ID and any taxon filter in the URL. Reading a link sends its query to the site as part of the normal page request.
 
 ## Expand or customize
 
-Edit `config/survey.json` to set the reviewed official archive, choose the default tow ID or add a field log with a unique slug, mission-set ID and a descriptive title. Every year, tow, taxon filter and measurement in the interface derives from the actual source tables. The importer validates the three joined tables in a staging directory before replacing the saved edition. A schema change or an unexpected loss of observation coverage stops publication for review. Use the true retrieval date for a saved archive. Review any scope change and regional chart bounds before publishing.
+Edit `config/survey.json` to set the reviewed official archive, choose the default tow ID and matching `default_code`, add code-to-label pairs to `shortcuts`, or add a field log with a unique slug, mission-set ID and a descriptive title. Every year, tow, taxon filter and measurement in the interface derives from the actual source tables. The importer validates the three joined tables in a staging directory before replacing the saved edition. A schema change or an unexpected loss of observation coverage stops publication for review. Use the true retrieval date for a saved archive. Review any scope change and regional chart bounds before publishing.
 
 ```sh
 python3 scripts/import_survey.py

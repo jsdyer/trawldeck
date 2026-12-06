@@ -65,3 +65,19 @@ class SurveyTests(unittest.TestCase):
                 catches += len(tow["catch"])
         self.assertEqual((len(tows), catches, len(codes)),(meta["records"],meta["catches"],meta["observed_taxa"]))
         self.assertIn(index["default"],tows)
+
+
+class HistoryTests(unittest.TestCase):
+    def test_counts_positive_weight_or_pieces_once_and_keeps_missing_separate(self):
+        from history import summarize
+        data = summarize([
+            dict(id="a", catch=[[9999,0,1],[2,None,None]]),
+            dict(id="b", catch=[[9999,4,None]]),
+            dict(id="c", catch=[[9999,0,None]]),
+            dict(id="d", catch=[[9999,3,1]]),
+            dict(id="e", catch=[])])
+        self.assertEqual(data["total"],5)
+        self.assertEqual(data["groups"]["9999"],dict(entries=4,positive=3,largest=4,tow="b"))
+        self.assertEqual(data["groups"]["2"],dict(entries=1,positive=0,largest=None,tow=None))
+        with self.assertRaises(ValueError):
+            summarize([dict(id="a",catch=[[1,1,1],[1,1,1]])])
