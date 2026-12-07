@@ -16,6 +16,28 @@ def label(value):
     return f"{value:,.3f}".rstrip("0").rstrip(".")
 
 
+def squid_example(tow):
+    """Keep the reverse calculation tied to the actual archived row."""
+    if tow["id"] != "NED2017020-116":
+        return ""
+    squid = next((r for r in tow["catch"] if str(r[0]) == "4511"), None)
+    distance = tow["distance"]
+    if not distance or not squid or None in squid[1:]:
+        return ""
+    _, kg, count = squid
+    scale = distance / 1.75
+    return (f'<aside class="calculation"><h2>How can a count include part of a squid?</h2>'
+            f'<p>The survey reports {label(count)} short-fin squid weighing {label(kg)} kg. '
+            'One way to compare nets dragged different distances is to scale each catch to the same tow length. '
+            'DFO describes a standard distance of 1.75 nautical miles.</p>'
+            f'<p>This tow covered {distance:g} nautical miles. Try reversing that adjustment.</p>'
+            f'<strong>{label(count)} × {distance:g} ÷ 1.75 ≈ {count*scale:,.0f} squid</strong>'
+            f'<strong>{label(kg)} kg × {distance:g} ÷ 1.75 ≈ {kg*scale:,.2f} kg</strong>'
+            '<p>Both numbers fit that explanation. They are estimates reconstructed from the published row. '
+            'The archive gives no separate deck tally that would confirm every adjustment.</p>'
+            '<a href="https://coolcode.ca/field-notes/scotian-shelf-survey-catches/">Read the Field Note and check the original survey records →</a></aside>')
+
+
 def tow_pages(root, stage, tool, render):
     read = lambda path: json.loads(path.read_text())
     data = root / "web/data"
@@ -57,6 +79,7 @@ def tow_pages(root, stage, tool, render):
         body = (f'<p>{escape(intro)}</p><p>{escape(facts)}</p>'
                 f'<p>Surface temperature {measurement(tow["surface"],"°C")} · Bottom temperature {measurement(tow["bottom"],"°C")}</p>'
                 f'<p><a class="open-map" href="../../?year={year}&amp;tow={tow["id"]}">Open this tow on the chart →</a></p>'
+                f'{squid_example(tow)}'
                 '<h2>Recorded catch</h2><p>DFO reports weights in kilograms. The published piece counts can include decimals.</p>'
                 '<div class="tablescroll"><table><thead><tr><th scope="col">Species or taxonomic group</th><th scope="col">Weight (kg)</th>'
                 '<th scope="col">Pieces</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table></div>'
@@ -90,6 +113,6 @@ def measurement(value, unit):
 
 
 def detail(body):
-    return '''<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{{DESCRIPTION}}"><title>{{TITLE}} | Trawl Deck · CoolCode</title><link rel="stylesheet" href="{{ASSET_PREFIX}}style.css">{{VISIT_COUNTER}}</head>
-<body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to tow log</a><header class="top"><div class="wrap nav"><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{ASSET_PREFIX}}">Trawl Deck ↗</a></div></header><main class="wrap detail" id="main"><h1>{{TITLE}}</h1>''' + body + '''
+    return '''<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{{DESCRIPTION}}"><title>{{TITLE}} | Trawl Deck · CoolCode</title><meta name="theme-color" content="#153d50"><link rel="icon" href="{{ASSET_PREFIX}}trawl.svg" type="image/svg+xml"><link rel="stylesheet" href="{{ASSET_PREFIX}}style.css">{{VISIT_COUNTER}}</head>
+<body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to tow log</a><header class="top"><div class="wrap nav"><a href="https://coolcode.ca/">← CoolCode.ca</a><a class="log-brand" href="{{ASSET_PREFIX}}"><img src="{{ASSET_PREFIX}}trawl.svg" width="40" height="40" alt="">Trawl Deck</a></div></header><main class="wrap detail" id="main"><h1>{{TITLE}}</h1>''' + body + '''
 <h2>Source</h2><p>Clark, D. and Emberley, J., Population Ecology Division, Fisheries and Oceans Canada, Dartmouth, Nova Scotia. The summer survey publishes tow records, catches and species codes. Each log joins its mission and set number to the catch table.</p><p><a href="''' + CONFIG["source"] + '''">Maritimes Summer Research Vessel Surveys ↗</a> · <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a></p>{{COMMITMENTS}}</main><footer class="wrap"><a href="{{SOURCE_URL}}">Source code &amp; refresh instructions</a>{{ISSUE_LINK}}</footer></body></html>'''

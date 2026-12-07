@@ -43,3 +43,7 @@ The Pages workflow checks the official ZIP on January 10, April 10, July 10 and 
 [The archive receipt](https://coolcode.ca/trawldeck/data/status.json) separates the time of the latest successful online check (`checked_at`), the original retrieval date of the current bytes (`retrieved`), and the latest tow observation date in the archive (`through`). An unchanged ZIP can advance `checked_at` while retaining both other dates. A local ZIP import does not record a new online check.
 
 Run `python3 -m pip install -r tests/browser-requirements.txt`, `python3 -m playwright install chromium` and `python3 tests/browser_smoke.py` to run the browser checks locally.
+
+## Survey logo and squid example
+
+The homepage and tow logs share `web/trawl.svg`, also used in the CoolCode directory. The [2017 squid example](https://coolcode.ca/trawldeck/results/squid-2017/) reverses a possible distance adjustment using the published distance, weight and count for NED2017020-116. The table preserves DFO’s values. If this row changes, review the headline in `config/survey.json`, the linked Field Note and the browser assertions. Run the build and browser checks above, then push to main for Pages.

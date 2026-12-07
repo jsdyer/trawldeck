@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#143947">
+  <meta name="theme-color" content="#153d50">
   <meta name="description" content="{{DESCRIPTION}}">
   <title>Scotian Shelf and Bay of Fundy trawl survey catches | Trawl Deck · CoolCode</title>
+  <link rel="icon" href="./trawl.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs?v=2"></script>
   {{VISIT_COUNTER}}
@@ -14,8 +15,8 @@
 <a class="skip" href="#main">Skip to survey</a>
 <header class="top"><div class="wrap nav"><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="#source">Data &amp; methods ↓</a></div></header>
 <main id="main" class="wrap">
-  <div class="intro"><h1>{{TITLE}}</h1><p>What came up in the net off Nova Scotia? Each dot marks where a research vessel started dragging a net. Each drag of the net is one tow.</p>{{COMMITMENTS}}</div>
-  <nav class="jump" aria-label="Explore catches"><a href="./results/cod-and-lobster/">Did crews find lobster more often than cod?</a> · <a href="./results/mixed-catch-2019/">58 entries in one net</a> · <a href="./results/deep-tow-2020/">Down to 377 metres</a></nav>
+  <div class="intro"><div class="identity"><img width="80" height="80" src="./trawl.svg" alt=""><div><span class="eyebrow">Scotian Shelf &amp; Bay of Fundy</span><h1>{{TITLE}}</h1></div></div><p>What came up in the net off Nova Scotia? Pick a species and a summer, then choose a dot on the map. Each dot marks the start of one tow, the stretch where a research vessel dragged its net.</p>{{COMMITMENTS}}</div>
+  <nav class="jump" aria-label="Explore catches"><a href="./results/cod-and-lobster/">Cod or lobster more often?</a> <a href="./results/mixed-catch-2019/">58 entries in one net</a> <a href="./results/deep-tow-2020/">Down to 377 metres</a> <a href="./results/squid-2017/">Why a fraction of a squid?</a></nav>
   <div id="explore">
     <div id="shortcuts" aria-label="Try a catch" role="group"></div>
   <section aria-labelledby="chart-heading" class="deck">
@@ -69,7 +70,7 @@
   <noscript><p>The interactive chart needs JavaScript. The <a href="./results/">survey tow logs</a> include the location, gear and complete catch tables as plain HTML.</p></noscript>
   <section id="catch-table" class="records" aria-labelledby="catch-heading">
     <div class="section-head"><h2 id="catch-heading">Catch table</h2><span id="table-id"></span></div>
-    <p>Choose a name to follow it across summers. DFO reports some fractional counts. Read these as published survey values, even when they differ from a literal count of animals.</p>
+    <p>Choose a name to follow it across summers. Survey adjustments can produce fractional counts. <a href="./results/squid-2017/">See how one tow came to 8,821.721 squid.</a></p>
     <div class="tablescroll"><table><thead><tr><th scope="col">Species or group</th><th scope="col">Weight (kg)</th><th scope="col">Pieces</th></tr></thead><tbody id="rows"></tbody></table></div>
   </section>
   </section>

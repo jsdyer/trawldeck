@@ -30,6 +30,16 @@ def main():
                 page = browser.new_page(viewport={"width":1280,"height":930})
                 errors = []
                 page.on("pageerror",lambda e: errors.append(str(e)))
+                page.goto(url+"results/squid-2017/")
+                assert "6,150 squid" in page.inner_text(".calculation")
+                assert "703.86 kg" in page.inner_text(".calculation")
+                assert page.locator(".log-brand img").evaluate("e=>e.naturalWidth>0")
+                page.set_viewport_size({"width":320,"height":800})
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                page.locator(".log-brand").click()
+                assert page.url == url
+                assert page.locator(".identity img").evaluate("e=>e.naturalWidth>0")
+                page.set_viewport_size({"width":1280,"height":930})
                 page.goto(url)
                 page.wait_for_function("document.querySelector('#tow').value === 'ATC1970175-1'")
                 assert page.locator("#depth").inner_text() == "85.954 m"
