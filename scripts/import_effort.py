@@ -121,20 +121,24 @@ def offset_month(month, offset):
 def collect(config, token, today, previous):
     start = config['start']
     end = (today - timedelta(days=5)).strftime('%Y-%m')
-    old = {r['id']: r['months'] for r in previous.get('regions', [])}
+    old = {r['id']: r for r in previous.get('regions', [])}
     result = []
     for region in config['regions']:
         key = region['id']
         print('Checking', key, start, 'to', end, '(exclusive)', flush=True)
         # Request complete months. Preserve earlier years and refresh the latest 18 months.
-        since = max(start, offset_month(end, -18)) if old.get(key) else start
-        monthly = [m for m in old.get(key, []) if m['month'] < since]
+        prior = old.get(key, {})
+        if prior and prior['bounds'] != region['bounds']:
+            raise ValueError("Use a new area ID when changing geographic bounds")
+        resume = prior and previous.get('start') == start and previous.get('dataset') == DATASET
+        since = max(start, min(previous['until'], offset_month(end, -18))) if resume else start
+        monthly = [m for m in prior.get('months', []) if m['month'] < since]
         while since < end:
             until = min(offset_month(since, 11), end)
             doc = fetch(token, *plan(since, until, region['bounds']))
             monthly.extend(aggregate(doc, since, until))
             since = until
-        before = {m['month'] for m in old.get(key, [])}
+        before = {m['month'] for m in prior.get('months', [])}
         if (before - {m['month'] for m in monthly} or len(monthly) < 12
                 or monthly[-1]['month'] < (today - timedelta(days=100)).strftime('%Y-%m')):
             raise ValueError('Incomplete month coverage, retaining prior release')
@@ -154,6 +158,8 @@ def main():
         raise SystemExit('Missing Global Fishing Watch repository secret')
     if token.lower().startswith('bearer '):
         token = token[7:].strip()
+    if not re.fullmatch(r'[!-~]+', token):
+        raise SystemExit('Invalid token format')
     dest = ROOT / 'records/effort.json'
     config = json.loads((ROOT / 'config/effort.json').read_text())
     previous = json.loads(dest.read_text()) if dest.exists() else {}

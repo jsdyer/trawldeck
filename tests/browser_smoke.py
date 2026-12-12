@@ -119,6 +119,33 @@ def main():
                 assert "235.915 m" in page.locator("#depth").inner_text()
                 page.locator("#dots circle").nth(4).click(force=True)
                 assert page.locator("#tow").input_value() != "ATC1970175-44"
+                if (ROOT/"records/effort.json").exists():
+                    tow = page.locator("#tow").input_value()
+                    page.locator("#effort-link").click()
+                    page.wait_for_selector("#effort-bars button")
+                    assert page.locator("#research").is_hidden()
+                    assert page.locator("#effort-bars button").count() == 12
+                    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                    page.locator("#area").select_option("island")
+                    assert page.locator("#effort-map").get_attribute("href").endswith("west.svg")
+                    page.locator("#first-year").select_option("2024")
+                    page.locator("#second-year").select_option("2023")
+                    page.locator("#fleet").select_option("trawlers")
+                    page.locator("#effort-bars button").nth(5).click()
+                    assert page.locator("#month-name").inner_text()=="June"
+                    target = page.locator("#effort-share").get_attribute("href")
+                    page.screenshot(path=str(screens/"effort-phone.png"),full_page=True)
+                    page.locator("#survey-link").click()
+                    assert page.locator("#tow").input_value()==tow
+                    page.set_viewport_size({"width":1280,"height":930})
+                    page.goto(url+target)
+                    page.wait_for_selector("#effort-bars button")
+                    assert page.locator("#effort-table tr").count()==12
+                    assert page.locator("#area").input_value()=="island"
+                    assert page.locator("#fleet").input_value()=="trawlers"
+                    assert page.locator("#month-name").inner_text()=="June"
+                    assert "Powered by Global Fishing Watch." in page.locator(".effort-credit").inner_text()
+                    page.screenshot(path=str(screens/"effort-desktop.png"),full_page=True)
                 plain = browser.new_context(java_script_enabled=False).new_page()
                 plain.goto(url+"results/bay-of-fundy-1970/")
                 assert "44.891" in plain.locator("tbody").inner_text()

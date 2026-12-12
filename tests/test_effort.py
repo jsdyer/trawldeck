@@ -1,5 +1,9 @@
 import unittest
 import json
+from datetime import date
+from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
+from scripts.import_effort import collect, offset_month
 from scripts.import_effort import plan, aggregate, DATASET
 
 
@@ -25,3 +29,32 @@ class EffortTests(unittest.TestCase):
                     {'entries': [row], 'nextOffset': 1}, [], {}, [{**row, 'hours': float('nan')}]):
             with self.assertRaises(ValueError):
                 aggregate(doc, '2020-01', '2021-01')
+
+    def test_refresh_keeps_history_and_adds_a_new_area(self):
+        periods = []
+
+        def sample(_token, url, _body):
+            start, end = parse_qs(urlsplit(url).query)['date-range'][0].split(',')
+            current = start[:7]
+            periods.append(current)
+            rows = []
+            while current < end[:7]:
+                rows.append({'date': current, 'hours': 1})
+                current = offset_month(current, 1)
+            self.assertLessEqual(len(rows), 11)
+            return rows
+
+        region = {'id':'first', 'name':'First', 'bounds':[-65,42,-59,45]}
+        config = {'start':'2023-01','regions':[region]}
+        with patch('scripts.import_effort.fetch', sample):
+            initial = collect(config, 'test', date(2025, 12, 12), {})
+            periods.clear()
+            config['regions'].append({**region, 'id':'second', 'bounds':[-69,42,-67,45]})
+            updated = collect(config, 'test', date(2026, 3, 12), initial)
+            self.assertEqual(periods[0], '2024-09')
+            self.assertIn('2023-01', periods)
+            self.assertEqual(len(updated['regions'][0]['months']), 38)
+            self.assertEqual(updated['regions'][0]['months'], updated['regions'][1]['months'])
+            config['regions'][0] = {**region, 'bounds':[-67,42,-63,45]}
+            with self.assertRaisesRegex(ValueError, 'bounds'):
+                collect(config, 'test', date(2026, 4, 12), updated)

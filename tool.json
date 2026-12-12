@@ -1,7 +1,7 @@
 {
   "id": "trawldeck",
   "title": "Trawl Deck",
-  "description": "See which research nets brought up cod, lobster, squid or octopus off Nova Scotia. Compare summers, map the catches and read individual tow logs.",
+  "description": "Map research catches off Nova Scotia, read tow logs and compare summers. Explore monthly fishing hours by gear off Canada’s Atlantic and Pacific coasts.",
   "category": "places",
   "tags": [
     "Scotian Shelf",
@@ -17,7 +17,11 @@
     "octopus",
     "squid",
     "halibut",
-    "haddock"
+    "haddock",
+    "fishing hours",
+    "AIS",
+    "Pacific coast",
+    "fishing gear"
   ],
   "icon": "map",
   "url": "/trawldeck/",
@@ -26,7 +30,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Fisheries and Oceans Canada summer research vessel tow and catch tables for the Scotian Shelf, Bay of Fundy and adjacent waters."
+    "detail": "Fisheries and Oceans Canada research tows and Global Fishing Watch estimates of fishing hours in coastal study areas."
   },
   "result_directory": {
     "path": "results/",

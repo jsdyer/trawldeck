@@ -121,7 +121,8 @@ def build(root=ROOT):
         dataset = {
             "@type": "Dataset", "@id": CONFIG["source"] + "#dataset",
             "name": "Maritimes Summer Research Vessel Surveys",
-            "description": tool["data_info"]["detail"], "url": CONFIG["source"],
+            "description": "Fisheries and Oceans Canada summer research vessel tow and catch tables for the Scotian Shelf, Bay of Fundy and adjacent waters.",
+            "url": CONFIG["source"],
             "creator": {"@type": "Organization", "name": "Fisheries and Oceans Canada"},
             "license": "https://open.canada.ca/en/open-government-licence-canada",
             "temporalCoverage": f'{status["start"]}/{status["through"]}',

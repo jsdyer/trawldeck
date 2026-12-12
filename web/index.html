@@ -9,13 +9,63 @@
   <link rel="icon" href="./trawl.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs?v=2"></script>
+  <link rel="stylesheet" href="./effort.css">
+  <script type="module" src="./effort.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
-<a class="skip" href="#main">Skip to survey</a>
+<a class="skip" href="#main">Skip to tool</a>
 <header class="top"><div class="wrap nav"><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="#source">Data &amp; methods ↓</a></div></header>
 <main id="main" class="wrap">
   <div class="intro"><div class="identity"><img width="80" height="80" src="./trawl.svg" alt=""><div><span class="eyebrow">Scotian Shelf &amp; Bay of Fundy</span><h1>{{TITLE}}</h1></div></div><p>What came up in the net off Nova Scotia? Pick a species and a summer, then choose a dot on the map. Each dot marks the start of one tow, the stretch where a research vessel dragged its net.</p>{{COMMITMENTS}}</div>
+  <nav class="td-views" aria-label="Explore Trawl Deck">
+    <a href="./" id="survey-link" aria-current="page">Research tows</a>
+    <a href="?view=effort" id="effort-link">Fishing hours</a>
+  </nav>
+  <section id="effort" hidden aria-label="Fishing hours">
+    <p id="effort-state" role="status">Loading fishing hours…</p>
+    <div class="deck" id="effort-data" hidden>
+      <section class="chart-panel">
+        <div class="chart-top"><h2>When is fishing busiest?</h2><span id="effort-period"></span></div>
+        <div class="effort-controls">
+          <label>Study area<select id="area"></select></label>
+          <label>Fishing gear<select id="fleet"></select></label>
+          <label>First year<select id="first-year"></select></label>
+          <label>Compare with<select id="second-year"></select></label>
+        </div>
+        <div class="effort-key"><strong>Apparent fishing hours</strong> <span id="first-key"></span> <span id="second-key"></span></div>
+        <div class="effort-plot">
+          <div id="effort-axis" aria-hidden="true"></div>
+          <div id="effort-bars" role="group" aria-label="Choose a month to inspect"></div>
+        </div>
+        <p id="effort-stamp"></p>
+        <p class="effort-tip">Choose a month to compare hours. A dash means no estimate.</p>
+        <p id="match" aria-live="polite"></p>
+        <p class="effort-credit"><a href="https://globalfishingwatch.org/">Powered by Global Fishing Watch.</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></p>
+      </section>
+      <section class="inspection">
+        <div class="log-head"><h2 id="month-name"></h2><a id="effort-share" href="?view=effort">Link to this view</a></div>
+        <div id="readout" aria-live="polite"></div>
+        <p id="contrast"></p>
+        <div class="study-locator">
+          <svg viewBox="0 0 352 232" role="img" aria-label="Study rectangle, north at top">
+            <image id="effort-map" width="352" height="232"></image>
+            <rect id="effort-box" fill="#ffb560" fill-opacity=".3" stroke="#ffb560" stroke-width="2"></rect>
+          </svg>
+          <div><h3 id="area-name"></h3><p id="bounds"></p><p>The box shows the study area. It can include nearby waters.</p></div>
+        </div>
+        <details><summary>Monthly hours and differences</summary>
+          <div class="tablescroll"><table><thead><tr><th>Month</th><th id="first-column"></th><th id="second-column"></th><th>First − second</th></tr></thead><tbody id="effort-table"></tbody></table></div>
+        </details>
+      </section>
+    </div>
+    <section id="effort-method" class="sources">
+      <div><h2>What counts as an hour?</h2><p>Fishing vessels broadcast positions through the Automatic Identification System (AIS). Models identify movement patterns that suggest fishing. If three boats appear to fish for two hours each, the total is six hours.</p><p>These estimates tell us about activity. They cannot show how many fish were caught. Smaller boats may be missing, and changes in signal coverage and gear classification can affect comparisons.</p></div>
+      <div><h2>About the comparison</h2><p id="effort-date"></p><p>CoolCode sums and rounds regional estimates. Each chart compares the same rectangle in two years. Only months with values in both years count toward the total. Selections stay in your browser and the share link.</p>
+      <p><a href="https://globalfishingwatch.org/map/">Explore the original map</a> · <a href="https://globalfishingwatch.org/our-apis/documentation/docs/v3/4wings/report">Report method</a> · <a href="https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/">Natural Earth coastlines</a></p></div>
+    </section>
+  </section>
+  <div id="research">
   <nav class="jump" aria-label="Explore catches"><a href="./results/cod-and-lobster/">Cod or lobster more often?</a> <a href="./results/mixed-catch-2019/">58 entries in one net</a> <a href="./results/deep-tow-2020/">Down to 377 metres</a> <a href="./results/squid-2017/">Why a fraction of a squid?</a></nav>
   <div id="explore">
     <div id="shortcuts" aria-label="Try a catch" role="group"></div>
@@ -76,6 +126,7 @@
   </section>
   <section id="source" class="sources"><div><h2>Survey tow logs</h2><p>Start with a documented catch from the survey archive.</p><!-- featured-links --></div>
     <div><h2>Data &amp; methods</h2><p data-coolcode-data-date><!-- coverage --> Each point marks the start of a tow. The map keeps tows with a matching entry, including zero and missing measurements. The history counts only tows with a positive weight or piece count and divides by all archived tows that summer. A tow counts once per DFO code. Similar names can have separate codes.</p><p>Gear, survey coverage and sampling effort vary across years. Individual catches describe a tow. Population trends require analysis of the survey design.</p><p><a href="https://open.canada.ca/data/en/dataset/1366e1f1-e2c8-4905-89ae-e10f1be0a164">Fisheries and Oceans Canada survey data ↗</a> · <a href="https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/">Natural Earth coastline ↗</a></p></div></section>
+  </div>
   <!-- common-use-links -->
 </main>
 <footer class="wrap"><a href="{{SOURCE_URL}}">Source code &amp; refresh instructions</a> {{ISSUE_LINK}}</footer>
