@@ -30,7 +30,7 @@ def plan(start, end, bounds):
         raise ValueError("Invalid region")
     polygon = [[w, s], [e, s], [e, n], [w, n], [w, s]]
     query = parse.urlencode({'format': 'JSON', 'temporal-resolution': 'MONTHLY',
-                             'spatial-aggregation': 'true', 'group-by': 'GEARTYPE',
+                             'spatial-aggregation': 'true', 'spatial-resolution': 'LOW', 'group-by': 'GEARTYPE',
                              'datasets[0]': DATASET, 'date-range': f'{start}-01,{end}-01'})
     return REPORT + '?' + query, json.dumps({'geojson': {'type': 'Polygon', 'coordinates': [polygon]}}).encode()
 
@@ -52,6 +52,18 @@ def fetch(token, url, body):
                     raw = z.read(files[0])
             return json.loads(raw)
         except error.HTTPError as exc:
+            if exc.code == 422:
+                try:
+                    messages = json.loads(exc.read(8192)).get("messages", [])
+                    for item in messages[:3]:
+                        # Only report fixed validation terms. Never log response text.
+                        detail = str(item.get("detail", "")).lower()
+                        terms = ("date", "range", "year", "month", "day", "group", "dataset", "polygon",
+                                 "geojson", "temporal", "spatial", "resolution", "aggregation", "format",
+                                 "required", "limit", "valid", "maximum", "minimum", "geartype", "filter")
+                        print("Report validation topics", [term for term in terms if term in detail])
+                except (ValueError, AttributeError, TypeError):
+                    pass
             if exc.code not in (429, 500, 502, 503, 504) or attempt == 2:
                 raise ValueError('Global Fishing Watch HTTP ' + str(exc.code)) from None
         except (OSError, error.URLError):
@@ -108,8 +120,14 @@ def collect(config, token, today, previous):
     for region in config['regions']:
         key = region['id']
         print('Checking', key, start, 'to', end, '(exclusive)', flush=True)
-        doc = fetch(token, *plan(start, end, region['bounds']))
-        monthly = aggregate(doc, start, end)
+        monthly = []
+        # Short date windows avoid oversized historical reports.
+        since = start
+        while since < end:
+            until = min(f"{int(since[:4]) + 4}-{since[5:]}", end)
+            doc = fetch(token, *plan(since, until, region['bounds']))
+            monthly.extend(aggregate(doc, since, until))
+            since = until
         before = {m['month'] for m in old.get(key, [])}
         if (before - {m['month'] for m in monthly} or len(monthly) < 12
                 or monthly[-1]['month'] < (today - timedelta(days=100)).strftime('%Y-%m')):
