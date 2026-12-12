@@ -104,6 +104,9 @@ def build(root=ROOT):
     with tempfile.TemporaryDirectory(prefix="coolcode-tool-") as temporary:
         stage = Path(temporary) / "site"
         shutil.copytree(web, stage)
+        effort = root / "records/effort.json"
+        if effort.is_file():
+            shutil.copyfile(effort, stage / "data/effort.json")
         index = stage / "index.html"
         page = index.read_text(encoding="utf-8")
         for marker, value in tow_pages(root, stage, tool, render_page).items():

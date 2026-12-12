@@ -1,0 +1,11 @@
+{
+  "start": "2012-01",
+  "regions": [
+    {"id":"shelf", "name":"Scotian Shelf", "bounds":[-65,42,-59,45]},
+    {"id":"fundy", "name":"Bay of Fundy", "bounds":[-67,44,-65,45.5]},
+    {"id":"gulf", "name":"Gulf of St. Lawrence", "bounds":[-64,46.5,-60,49]},
+    {"id":"banks", "name":"Grand Banks", "bounds":[-53,43,-48,47]},
+    {"id":"island", "name":"West of Vancouver Island", "bounds":[-129,48.5,-125,51]},
+    {"id":"hecate", "name":"Hecate Strait", "bounds":[-132,52,-129.5,54]}
+  ]
+}

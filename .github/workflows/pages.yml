@@ -9,6 +9,10 @@ on:
         description: Retrieve and validate the DFO tow archive
         type: boolean
         default: false
+      effort:
+        description: Check monthly apparent fishing hours by area
+        type: boolean
+        default: false
   schedule:
     - cron: '23 15 10 1,4,7,10 *'
 permissions:
@@ -28,13 +32,19 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.ref == 'refs/heads/main' && 'main' || github.ref }}
-          persist-credentials: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh)) }}
+          persist-credentials: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.refresh || inputs.effort))) }}
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
+      - name: Retrieve regional apparent fishing hours
+        id: effort
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.refresh || inputs.effort)))
+        env:
+          GLOBAL_FISHING_WATCH_TOKEN: ${{ secrets.GLOBAL_FISHING_WATCH_TOKEN }}
+        run: python3 scripts/import_effort.py
       - name: Retrieve and validate the DFO tow archive
         id: collect
         if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh))
@@ -64,11 +74,11 @@ jobs:
       - name: Check application in a browser
         run: python3 tests/browser_smoke.py
       - name: Save the validated archive check
-        if: steps.collect.outcome == 'success'
+        if: steps.collect.outcome == 'success' || steps.effort.outcome == 'success'
         run: |
-          git add web/data/
+          git add web/data/ records/effort.json
           if ! git diff --cached --quiet; then
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Check the DFO summer trawl archive'
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update Trawl Deck source records'
             git push origin HEAD:main
           fi
       - name: Save browser screenshots
