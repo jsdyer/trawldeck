@@ -1,5 +1,5 @@
 {
-  "start": "2012-01",
+  "start": "2021-01",
   "regions": [
     {"id":"shelf", "name":"Scotian Shelf", "bounds":[-65,42,-59,45]},
     {"id":"fundy", "name":"Bay of Fundy", "bounds":[-67,44,-65,45.5]},

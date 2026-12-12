@@ -61,7 +61,8 @@ def fetch(token, url, body):
                         terms = ("date", "range", "year", "month", "day", "group", "dataset", "polygon",
                                  "geojson", "temporal", "spatial", "resolution", "aggregation", "format",
                                  "required", "limit", "valid", "maximum", "minimum", "geartype", "filter")
-                        print("Report validation topics", [term for term in terms if term in detail])
+                        print("Report validation topics", [term for term in terms if term in detail],
+                              re.findall(r"\b[0-9]{1,4}(?= days?\b)", detail))
                 except (ValueError, AttributeError, TypeError):
                     pass
             if exc.code not in (429, 500, 502, 503, 504) or attempt == 2:
@@ -112,6 +113,11 @@ def aggregate(doc, start, end):
             for m, g in sorted(totals.items())]
 
 
+def offset_month(month, offset):
+    year, index = divmod(int(month[:4]) * 12 + int(month[5:]) - 1 + offset, 12)
+    return f"{year:04d}-{index+1:02d}"
+
+
 def collect(config, token, today, previous):
     start = config['start']
     end = (today - timedelta(days=5)).strftime('%Y-%m')
@@ -120,11 +126,11 @@ def collect(config, token, today, previous):
     for region in config['regions']:
         key = region['id']
         print('Checking', key, start, 'to', end, '(exclusive)', flush=True)
-        monthly = []
-        # Short date windows avoid oversized historical reports.
-        since = start
+        # Request complete months. Preserve earlier years and refresh the latest 18 months.
+        since = max(start, offset_month(end, -18)) if old.get(key) else start
+        monthly = [m for m in old.get(key, []) if m['month'] < since]
         while since < end:
-            until = min(f"{int(since[:4]) + 4}-{since[5:]}", end)
+            until = min(offset_month(since, 11), end)
             doc = fetch(token, *plan(since, until, region['bounds']))
             monthly.extend(aggregate(doc, since, until))
             since = until
