@@ -16,6 +16,21 @@ def label(value):
     return f"{value:,.3f}".rstrip("0").rstrip(".")
 
 
+def weigh_example(tow):
+    examples = {
+        "NED2020025-67": (4511, 2550, "pieces", "Compare short-fin squid with American lobster"),
+        "NED1993190-37": (60, 30, "kg", "Compare Atlantic herring with Atlantic halibut"),
+        "TEL2023010-149": (64, 6611, "pieces", "Compare capelin with common sea cucumber"),
+    }
+    if tow["id"] not in examples:
+        return ""
+    a, b, unit, label = examples[tow["id"]]
+    if not {a, b} <= {code for code, kg, pieces in tow["catch"] if kg and pieces}:
+        raise ValueError("Check the featured catch comparison for " + tow["id"])
+    query = f'year={tow["day"][:4]}&tow={tow["id"]}&measure={unit}&pair={a}.{b}'
+    return f'<p><a href="../../?{escape(query)}">{label} →</a></p>'
+
+
 def squid_example(tow):
     """Keep the reverse calculation tied to the actual archived row."""
     if tow["id"] != "NED2017020-116":
@@ -79,7 +94,7 @@ def tow_pages(root, stage, tool, render):
         body = (f'<p>{escape(intro)}</p><p>{escape(facts)}</p>'
                 f'<p>Surface temperature {measurement(tow["surface"],"°C")} · Bottom temperature {measurement(tow["bottom"],"°C")}</p>'
                 f'<p><a class="open-map" href="../../?year={year}&amp;tow={tow["id"]}">Open this tow on the chart →</a></p>'
-                f'{squid_example(tow)}'
+                f'{weigh_example(tow)}{squid_example(tow)}'
                 '<h2>Recorded catch</h2><p>DFO reports weights in kilograms. The published piece counts can include decimals.</p>'
                 '<div class="tablescroll"><table><thead><tr><th scope="col">Species or taxonomic group</th><th scope="col">Weight (kg)</th>'
                 '<th scope="col">Pieces</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table></div>'
@@ -104,7 +119,8 @@ def tow_pages(root, stage, tool, render):
                 f'with {summary["catches"]:,} identified catch entries. The current archive was retrieved {escape(summary["retrieved"])}.')
     if summary.get("checked_at"):
         coverage += f' CoolCode last checked the DFO archive on {escape(summary["checked_at"][:10])} (UTC).'
-    return {"<!-- featured-links -->":homepage_links, "<!-- period -->":f'{summary["start"][:4]}–{summary["through"][:4]}',
+    return {"<!-- net-archive -->":escape(summary["archive"]), "<!-- net-retrieved -->":escape(summary["retrieved"]),
+            "<!-- featured-links -->":homepage_links, "<!-- period -->":f'{summary["start"][:4]}–{summary["through"][:4]}',
             "<!-- coverage -->":coverage}
 
 

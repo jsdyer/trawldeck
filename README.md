@@ -5,8 +5,27 @@
 Select a year, taxon and tow in Fisheries and Oceans Canada's Maritimes Summer Research Vessel Survey archive. The chart plots reported start coordinates. Each tow log displays the recorded gear, depth, duration, distance, temperatures and published catch table. A permanent link reopens any chosen tow.
 
 <!-- coolcode:guide -->
-Try American lobster in 1970 and 2023. Pick a bar to change summers, then open the largest recorded weight or choose a dot to read the tow log. Follow any catch table name across the archive. Check how many tows underlie each percentage, especially the two in 2021. For a different view, open Fishing hours and choose a coast, gear type and two years. Tap a month to compare estimated hours in the same rectangle.
+A 30-minute tow off Nova Scotia lists 234 short-fin squid and 41 American lobsters. Try Kilograms to see which weighed more. Open “A 1993 tie” for one Atlantic halibut and 34 Atlantic herring, each entry weighing 8 kg. Four more pairs in that tow also match on weight. Select either number for the full catch table or choose a dot on the map to try another tow.
 <!-- /coolcode:guide -->
+
+## One net, two ways to compare it
+
+[Start with July 20, 2020](https://coolcode.ca/trawldeck/?year=2020&tow=NED2020025-67&measure=pieces&pair=4511.2550). The half-hour tow at 133.502 m lists 15 catch entries. Compare the 234 pieces of short-fin squid with 41 pieces of American lobster. Switch to [kilograms](https://coolcode.ca/trawldeck/?year=2020&tow=NED2020025-67&measure=kg&pair=4511.2550). Squid have about 5.7 times the reported count, but the lobster entry weighs about 2.8 times as much. [Open the full log](https://coolcode.ca/trawldeck/results/squid-and-lobster-2020/).
+
+| Date and tow | Pair of DFO codes | Reported pieces | Reported kilograms |
+| --- | --- | ---: | ---: |
+| July 20, 2020 · NED2020025-67 | Short-fin squid (4511) and American lobster (2550) | 234 and 41 | 19.75 and 54.79 |
+| July 25, 1993 · NED1993190-37 | Atlantic herring (60) and Atlantic halibut (30) | 34 and 1 | 8 and 8 |
+| July 25, 1993 · NED1993190-37 | American plaice (40) and Atlantic cod (10) | 22 and 1 | 2 and 2 |
+| July 22, 2023 · TEL2023010-149 | Capelin (64) and common sea cucumber (6611) | 9,841.12 and 506.831 | 40.667 and 232.406 |
+
+In [the July 1993 tow](https://coolcode.ca/trawldeck/?year=1993&tow=NED1993190-37&measure=kg&pair=60.30), choose **Piece count** and **Next tie**. The [catch log](https://coolcode.ca/trawldeck/results/herring-and-halibut-1993/) also has three 4 kg entries. Their three possible pairings plus a pair at 8 kg and [another at 2 kg](https://coolcode.ca/trawldeck/?year=1993&tow=NED1993190-37&measure=pieces&pair=40.10) give five ties with different counts. A tie uses identical published weights before display rounding. The source measurements may themselves be rounded. The [2023 tow](https://coolcode.ca/trawldeck/?year=2023&tow=TEL2023010-149&measure=pieces&pair=64.6611) shows why a reported piece count can include fractions. Survey adjustments can affect both values.
+
+**Choose two entries** works on any tow with at least two catch rows that have strictly positive values in both units. Other entries remain in the complete table. The opening pair uses the highest eligible piece count and the highest eligible weight among the remaining codes. Ties for a starting position favour the lower code. **Next switch** looks through the visible map tows in file order, looping once, to find another whose opening pair reverses order. **Find a tie** cycles through all exact weight matches with different piece counts in the current tow. A colour occupies its row’s fraction of the sum of the two displayed values. The multiple divides the larger by the smaller at source precision. Each graphic describes two rows only, and the animal drawings are illustrative.
+
+The linked quantities jump to the same rows in the catch table. For the [DFO ZIP](https://api-proxy.edh-cde.dfo-mpo.gc.ca/catalogue/records/1366e1f1-e2c8-4905-89ae-e10f1be0a164/attachments/SUMMER_csv.zip) retrieved December 2, 2026, split each tow ID above into MISSION and SETNO, then look up the two SPEC values in GSCAT. Check the archive receipt below for the current edition.
+
+To continue through summers, [open the 1970 cod example](https://coolcode.ca/trawldeck/?year=1970&tow=ATC1970175-1&taxon=10#explore). Pick a bar to change years. Check the denominator, especially the two survey tows in 2021. The separate Fishing hours tab lets you compare the same month and coastal rectangle across two years.
 
 ## Sources and interpretation
 
@@ -18,15 +37,15 @@ The app joins the tables on both `MISSION` and `SETNO`, then resolves `GSCAT.SPE
 
 The history counts a tow once for a DFO code if its reported weight or piece count exceeds zero. A zero weight with a positive piece count qualifies. The denominator includes every archived tow that summer, even one without an identified catch. Map dots include all matching entries, with radius proportional to the square root of reported weight relative to the largest in that year and a minimum visible size for small, missing or zero values. Largest means the largest positive reported weight for that code in one tow, with ties opening the first in file order. A code may group animals or overlap another code. Changes in reporting, places sampled, gear or effort can move these shares. They cannot establish changes in population size.
 
-The build creates one small annual history file per observed code from the same year tables as the map. The cod and lobster comparison uses DFO codes 10 and 2550. Its static table links every year back to the matching map. The nine selected logs and the comparison remain readable without JavaScript.
+The build creates one small annual history file per observed code from the same year tables as the map. The cod and lobster comparison uses DFO codes 10 and 2550. Its static table links every year back to the matching map. The selected logs and the comparison remain readable without JavaScript.
 
-All survey filtering runs locally. Opening a new year or species fetches its static file from CoolCode. Each tow link encodes year, tow ID and any taxon filter in the URL. Reading a link sends its query to the site as part of the normal page request.
+All survey filtering runs locally. Opening a new year or species fetches its static file from CoolCode. Each tow link encodes year, tow ID and any taxon filter in the URL. Pair links also record the two DFO codes and selected unit. Reading a link sends its query to the site as part of the normal page request.
 
 ## Expand or customize
 
 To add a fishing area, follow [Monthly apparent fishing effort](#monthly-apparent-fishing-effort) below, push the reviewed configuration and run the effort check in Actions. The regular workflow tests the interface and publishes the validated snapshot. To redraw the optional locator maps, run `python3 scripts/effort_map.py`. For bounds outside the two locator maps, the view shows the coordinates alone.
 
-Edit `config/survey.json` to set the reviewed official archive, choose the default tow ID and matching `default_code`, add code-to-label pairs to `shortcuts`, or add a field log with a unique slug, mission-set ID and a descriptive title. Every year, tow, taxon filter and measurement in the interface derives from the actual source tables. The importer validates the three joined tables in a staging directory before replacing the saved edition. A schema change or an unexpected loss of observation coverage stops publication for review. Use the true retrieval date for a saved archive. Review any scope change and regional chart bounds before publishing.
+Edit `config/survey.json` to set the reviewed official archive, choose the default tow ID and matching `default_code`, add code-to-label pairs to `shortcuts`, or add a field log with a unique slug, mission-set ID and a descriptive title. Reimport the saved archive as shown below after changing the default. The browser reads the default tow from the generated survey index. Worked links in `web/index.html`, `web/weigh.mjs` and `scripts/tow_pages.py` use the same mission and set numbers as the linked logs. Check these links, the worked examples, the field codes in `tests/model.test.mjs` and the illustrated IDs in `web/style.css` if an edition changes. Every year, tow, taxon filter and measurement in the interface derives from the actual source tables. The importer validates the three joined tables in a staging directory before replacing the saved edition. A schema change or an unexpected loss of observation coverage stops publication for review. Use the true retrieval date for a saved archive. Review any scope change and regional chart bounds before publishing.
 
 ```sh
 python3 scripts/import_survey.py

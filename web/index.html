@@ -8,7 +8,7 @@
   <title>Scotian Shelf and Bay of Fundy trawl survey catches | Trawl Deck · CoolCode</title>
   <link rel="icon" href="./trawl.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs?v=2"></script>
+  <script type="module" src="./app.mjs?v=3"></script>
   <link rel="stylesheet" href="./effort.css">
   <script type="module" src="./effort.mjs"></script>
   {{VISIT_COUNTER}}
@@ -17,7 +17,7 @@
 <a class="skip" href="#main">Skip to tool</a>
 <header class="top"><div class="wrap nav"><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="#source">Data &amp; methods ↓</a></div></header>
 <main id="main" class="wrap">
-  <div class="intro"><div class="identity"><img width="80" height="80" src="./trawl.svg" alt=""><div><span class="eyebrow">Scotian Shelf &amp; Bay of Fundy</span><h1>{{TITLE}}</h1></div></div><p>What came up in the net off Nova Scotia? Pick a species and a summer, then choose a dot on the map. Each dot marks the start of one tow, the stretch where a research vessel dragged its net.</p>{{COMMITMENTS}}</div>
+  <div class="intro"><div class="identity"><img width="80" height="80" src="./trawl.svg" alt=""><div><span class="eyebrow">Scotian Shelf &amp; Bay of Fundy</span><h1>{{TITLE}}</h1></div></div><p>Look inside a research net off Nova Scotia. Pick a dot on the map to try another tow.</p>{{COMMITMENTS}}</div>
   <nav class="td-views" aria-label="Explore Trawl Deck">
     <a href="./" id="survey-link" aria-current="page">Research tows</a>
     <a href="?view=effort" id="effort-link">Fishing hours</a>
@@ -66,9 +66,58 @@
     </section>
   </section>
   <div id="research">
-  <nav class="jump" aria-label="Explore catches"><a href="./results/cod-and-lobster/">Cod or lobster more often?</a> <a href="./results/mixed-catch-2019/">58 entries in one net</a> <a href="./results/deep-tow-2020/">Down to 377 metres</a> <a href="./results/squid-2017/">Why a fraction of a squid?</a></nav>
+  <section id="weigh-in" aria-labelledby="weigh-title" hidden>
+    <div class="net-intro">
+      <p id="net-date"></p>
+      <h2 id="weigh-title">Which catch weighed more?</h2>
+      <div class="net-mode" role="group" aria-label="Compare two entries from the selected tow">
+        <button type="button" id="by-pieces">Piece count</button>
+        <button type="button" id="by-weight">Kilograms</button>
+      </div>
+    </div>
+    <div class="net-compare">
+      <p id="net-key"></p>
+      <div class="net-lines">
+        <a id="net-left"><span></span><strong></strong></a>
+        <a id="net-right"><span></span><strong></strong></a>
+      </div>
+      <div class="net-track" aria-hidden="true"><i></i></div>
+      <p id="net-answer" aria-live="polite"></p>
+    </div>
+    <p id="net-warning" role="status" hidden>The linked pair is unavailable. Showing the opening comparison for this tow.</p>
+    <div class="net-below">
+      <p id="net-scope"></p>
+      <div class="net-actions">
+        <details id="net-pickers">
+          <summary>Choose two entries</summary>
+          <div>
+            <label>Left<select id="net-a"></select></label>
+            <label>Right<select id="net-b"></select></label>
+          </div>
+          <p id="net-eligible"></p>
+        </details>
+        <button type="button" id="next-net" title="Try another tow on the map where the lead changes between pieces and kilograms">Next switch</button>
+        <a id="try-tie" href="?year=1993&amp;tow=NED1993190-37&amp;measure=kg&amp;pair=60.30">A 1993 tie</a>
+        <button type="button" id="next-tie" hidden>Next tie</button>
+        <a id="try-net" href="?year=2023&amp;tow=TEL2023010-149&amp;measure=pieces">2023 net</a>
+        <a id="net-share">Link to this pair</a>
+      </div>
+    </div>
+    <details id="net-source">
+      <summary>Check DFO data · retrieved <!-- net-retrieved --></summary>
+      <p id="net-evidence"></p>
+      <p>In the <a href="<!-- net-archive -->">DFO summer survey ZIP</a>, use MISSION and SETNO to join GSINF and GSCAT.
+      The catch codes in SPEC match CODE in GSSPECIES. TOTNO is the reported piece count and TOTWGT is in kilograms.
+      <a href="./results/squid-2017/">Survey adjustments can produce fractional counts.</a></p>
+      <p>Each colour shows one row’s share of the two displayed values added together. The multiple divides the larger value by the smaller before rounding.
+      Initially, the left entry has the highest piece count and the right has the highest weight among the remaining entries with both measurements positive.
+      The lower DFO code breaks ties. Next switch finds another matching tow on this summer’s map where the initial entries trade places. Within one tow, the tie finder pairs eligible entries with identical published weight and different counts. Tied values can reflect rounding in the source.
+      Open either number for the source row. Each tow describes one sample. Population estimates require the survey design.</p>
+    </details>
+  </section>
+  <noscript><p>Read <a href="./results/squid-and-lobster-2020/">the 2020 squid and lobster tow</a> and
+    <a href="./results/herring-and-halibut-1993/">the 1993 herring and halibut tow</a> in the static survey logs.</p></noscript>
   <div id="explore">
-    <div id="shortcuts" aria-label="Try a catch" role="group"></div>
   <section aria-labelledby="chart-heading" class="deck">
     <div class="chart-panel">
       <div class="chart-top"><h2 id="chart-heading">Where did they fish?</h2><span id="period"><!-- period --></span></div>
@@ -76,6 +125,8 @@
         <label>Survey year<select id="year" disabled></select></label>
         <label>Fish or other catch<select id="taxon" disabled><option value="">All fish and invertebrates</option></select></label>
       </div>
+    <div id="shortcuts" aria-label="Try a catch" role="group"></div>
+      <p class="hint">Each dot marks the start of a research tow, when a vessel dragged its net through the water.</p>
       <div class="map-shell">
         <svg id="map" viewBox="0 0 720 500" role="img" aria-labelledby="map-title map-desc">
           <title id="map-title">Summer research tow starts</title><desc id="map-desc">Map of research tow starts. Choose any tow using the selector below the map.</desc>
@@ -84,7 +135,7 @@
         <span class="north" aria-hidden="true">↑ N</span>
       </div>
       <div class="legend"><span><i></i><span id="dot-label">Tow start</span></span><span><i class="ring"></i>Selected tow</span><span id="count"></span></div>
-      <p id="map-note">Choose a dot to read the tow log below.</p><p id="map-result" aria-live="polite"></p><a href="#log" class="log-link">Read selected tow ↓</a> <a class="history-link" href="#history">Compare summers ↓</a>
+      <p id="map-note">Choose a dot to read the tow log below.</p><p id="map-result" aria-live="polite"></p><a href="#log" class="log-link">Read selected tow ↓</a> <a id="map-net" href="#weigh-in" hidden>Compare this tow ↑</a> <a class="history-link" href="#history">Compare summers ↓</a>
       <div id="no-matches" hidden><p id="no-matches-message"></p><span id="next-match"></span> <button id="show-all" type="button">Show all tows this year</button></div>
     </div>
     <section id="history" aria-label="Summer catch history">
@@ -119,11 +170,12 @@
     </div>
   <noscript><p>The interactive chart needs JavaScript. The <a href="./results/">survey tow logs</a> include the location, gear and complete catch tables as plain HTML.</p></noscript>
   <section id="catch-table" class="records" aria-labelledby="catch-heading">
-    <div class="section-head"><h2 id="catch-heading">Catch table</h2><span id="table-id"></span></div>
+    <div class="section-head"><h2 id="catch-heading">Catch table</h2><span id="table-id"></span><a id="back-net" href="#weigh-in" hidden>Back to comparison ↑</a></div>
     <p>Choose a name to follow it across summers. Survey adjustments can produce fractional counts. <a href="./results/squid-2017/">See how one tow came to 8,821.721 squid.</a></p>
     <div class="tablescroll"><table><thead><tr><th scope="col">Species or group</th><th scope="col">Weight (kg)</th><th scope="col">Pieces</th></tr></thead><tbody id="rows"></tbody></table></div>
   </section>
   </section>
+  <nav class="jump" aria-label="Explore catches"><a href="./results/cod-and-lobster/">Cod or lobster more often?</a> <a href="./results/mixed-catch-2019/">58 entries in one net</a> <a href="./results/deep-tow-2020/">Down to 377 metres</a> <a href="./results/squid-2017/">Why a fraction of a squid?</a></nav>
   <section id="source" class="sources"><div><h2>Survey tow logs</h2><p>Start with a documented catch from the survey archive.</p><!-- featured-links --></div>
     <div><h2>Data &amp; methods</h2><p data-coolcode-data-date><!-- coverage --> Each point marks the start of a tow. The map keeps tows with a matching entry, including zero and missing measurements. The history counts only tows with a positive weight or piece count and divides by all archived tows that summer. A tow counts once per DFO code. Similar names can have separate codes.</p><p>Gear, survey coverage and sampling effort vary across years. Individual catches describe a tow. Population trends require analysis of the survey design.</p><p><a href="https://open.canada.ca/data/en/dataset/1366e1f1-e2c8-4905-89ae-e10f1be0a164">Fisheries and Oceans Canada survey data ↗</a> · <a href="https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/">Natural Earth coastline ↗</a></p></div></section>
   </div>

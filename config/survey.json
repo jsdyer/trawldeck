@@ -1,8 +1,23 @@
 {
   "source": "https://open.canada.ca/data/en/dataset/1366e1f1-e2c8-4905-89ae-e10f1be0a164",
   "archive": "https://api-proxy.edh-cde.dfo-mpo.gc.ca/catalogue/records/1366e1f1-e2c8-4905-89ae-e10f1be0a164/attachments/SUMMER_csv.zip",
-  "default": "ATC1970175-1",
+  "default": "NED2020025-67",
   "logs": [
+    {
+      "id": "NED2020025-67",
+      "slug": "squid-and-lobster-2020",
+      "title": "What weighed more in one tow, 234 squid or 41 lobsters?"
+    },
+    {
+      "id": "NED1993190-37",
+      "slug": "herring-and-halibut-1993",
+      "title": "What matched the weight of one Atlantic halibut in 1993?"
+    },
+    {
+      "id": "TEL2023010-149",
+      "slug": "capelin-and-sea-cucumbers-2023",
+      "title": "Capelin and sea cucumbers in a 2023 tow"
+    },
     {
       "id": "ATC1970175-1",
       "slug": "bay-of-fundy-1970",
@@ -49,7 +64,7 @@
       "title": "What did the crew find at 377 metres?"
     }
   ],
-  "default_code": 10,
+  "default_code": 4511,
   "shortcuts": {
     "10": "Atlantic cod",
     "2550": "Lobster",

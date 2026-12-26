@@ -75,6 +75,17 @@ class BuildTests(unittest.TestCase):
         self.assertIn('src="/assets/tool-metrics.js"', page)
         self.assertIn("Vancouver\nHalifax\nCharlottetown</textarea>", page)
 
+    def test_weigh_in_uses_the_receipt_and_links_the_actual_rows(self):
+        build(self.root)
+        site = self.root / "dist"
+        status = json.loads((site/"data/status.json").read_text())
+        home = (site/"index.html").read_text()
+        self.assertIn(status["archive"], home)
+        self.assertIn("retrieved "+status["retrieved"], home)
+        tie = (site/"results/herring-and-halibut-1993/index.html").read_text()
+        self.assertIn("measure=kg&amp;pair=60.30", tie)
+        self.assertIn("tow=NED1993190-37", tie)
+
     def test_rejects_invalid_common_page_paths_and_collisions(self):
         directory = self.root / "common-pages"
         directory.mkdir()

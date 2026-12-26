@@ -1,4 +1,5 @@
-import {entry, largestTow, radius, share, catchOrder, coordinates, dateLabel, filteredTows, formatNumber, taxonName, withUnit} from "./model.mjs?v=2";
+import {entry, largestTow, radius, share, catchOrder, coordinates, dateLabel, filteredTows, formatNumber, taxonName, withUnit} from "./model.mjs?v=3";
+import {comparison} from "./weigh.mjs";
 
 const $ = (id) => document.getElementById(id);
 const root = new URL("./", import.meta.url);
@@ -28,16 +29,30 @@ async function data(name) {
   return r.json();
 }
 
+const scales=comparison({
+  nameFor,
+  onTow:id=>selectTow(id,true),
+  onChange:()=>shareTow(state.selected,true)
+});
+
+function shareTow(tow,updateLocation) {
+  const link=linkFor(tow);
+  $("share").hidden=false;
+  $("share").href=$("net-share").href=link;
+  if (updateLocation) history.replaceState(null,"",link);
+}
+
 function linkFor(tow) {
   const url = new URL("./",root);
   url.searchParams.set("year",tow.day.slice(0,4));
   url.searchParams.set("tow",tow.id);
   if ($("taxon").value) url.searchParams.set("taxon",$("taxon").value);
+  scales.append(url);
   return url;
 }
 
 function nameFor(code) {
-  const label = {"10":"Atlantic cod","30":"Atlantic halibut"}[code];
+  const label = {"10":"Atlantic cod","30":"Atlantic halibut","60":"Atlantic herring","6611":"Common sea cucumber"}[code];
   return label || taxonName(state.index.taxa,code);
 }
 
@@ -159,6 +174,7 @@ function catchTable(tow) {
   const fragment = document.createDocumentFragment();
   for (const [code, kg, pieces] of rows) {
     const tr = node("tr");
+    tr.id="catch-"+code;
     if (String(code)===$("taxon").value) tr.className="highlight";
     const name = node("td");
     name.append(button(taxonName(taxa,code),()=>{
@@ -205,10 +221,8 @@ function selectTow(id, updateLocation) {
   $("gear").textContent = tow.gear && tow.gear !== "NA" ? tow.gear : "Gear not recorded";
   $("temperatures").textContent = "Surface " + withUnit(tow.surface,"°C") + "  ·  Bottom " + withUnit(tow.bottom,"°C");
   $("table-id").textContent = tow.id;
-  const link = linkFor(tow);
-  $("share").hidden = false;
-  $("share").href = link;
-  if (updateLocation) history.replaceState(null,"",link);
+  scales.select(tow,state.visible);
+  shareTow(tow,updateLocation);
   const [cx,cy] = coordinates(tow);
   $("selected-dot").replaceChildren(
     svg("circle",{cx,cy,r:10,fill:"none",stroke:"#ffb66a","stroke-width":2.5}),
@@ -223,6 +237,7 @@ function selectTow(id, updateLocation) {
 
 function clearTow() {
   state.selected = null;
+  scales.select(null,[]);
   $("map-result").textContent = "";
   document.querySelector(".log-link").hidden = true;
   $("tow").replaceChildren(option("","No matching tows"));
@@ -288,7 +303,7 @@ async function yearChange(year, id, code = "", updateLocation = true) {
   $("tow").disabled = $("taxon").disabled = true;
   $("year").value = year;
   $("explore").setAttribute("aria-busy","true");
-  $("log").inert = true;
+  $("weigh-in").inert = $("log").inert = true;
   $("shortcuts").inert = $("best").inert = $("no-matches").inert = true;
   $("status").textContent = "Loading " + year + " survey records…";
   try {
@@ -311,7 +326,7 @@ async function yearChange(year, id, code = "", updateLocation = true) {
   } finally {
     if (state.pending===ticket) {
       $("explore").removeAttribute("aria-busy");
-      $("log").inert = false;
+      $("weigh-in").inert = $("log").inert = false;
       $("shortcuts").inert = $("best").inert = $("no-matches").inert = false;
     }
   }

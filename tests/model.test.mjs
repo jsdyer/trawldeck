@@ -36,3 +36,36 @@ test("an unlisted code has no positive tows, and the denominator includes the en
   assert.equal(share({total:4}),0);
   assert.equal(share({total:0}),null);
 });
+
+import {catchPair, pairMeasures, weightTies, nextSwitch, switchesLead} from "../web/model.mjs";
+import {readFileSync} from "node:fs";
+const lookup=(year,id)=>JSON.parse(readFileSync(new URL("../web/data/"+year+".json",import.meta.url))).find(tow=>tow.id===id);
+test("squid and lobster reverse without dropping other catch rows",()=>{
+  const tow=lookup(2020,"NED2020025-67");
+  const pair=catchPair(tow);
+  assert.deepEqual(pair,[[4511,19.75,234],[2550,54.79,41]]);
+  assert.equal(pairMeasures(pair,"kg").winner,1);
+  assert.equal(pairMeasures(pair,"pieces").winner,0);
+  assert.equal(pairMeasures(pair,"pieces").percent,23400/275);
+  assert.equal(tow.catch.length,15);
+  assert.equal(switchesLead(pair),true);
+});
+test("catch pairing honours requests and excludes only non-positive or missing measurements",()=>{
+  const tow={id:"a",catch:[[2,1,4],[3,2,3],[1,3,1],[8,null,9],[9,0,87],[10,9,null],[11,4,0]]};
+  assert.deepEqual(catchPair(tow,"3.1"),[[3,2,3],[1,3,1]]);
+  for(const v of ["2.2","2.999","-1.1","2.9","1.11","bad"]) assert.deepEqual(catchPair(tow,v),[[2,1,4],[1,3,1]]);
+  const empty={id:"b",catch:[[99,0.3,1]]}, tied={id:"c",catch:[[1,3,1],[2,3,0.5]]};
+  assert.equal(nextSwitch([empty,tow,tied],"a"),null);
+  assert.equal(nextSwitch([empty,tow,tied],"c"),tow);
+  assert.deepEqual(catchPair(empty),[]);
+  assert.equal(pairMeasures(catchPair(tied),"kg").winner,null);
+});
+test("1993 has five distinct exact matches with differing counts, including the three 4 kg pairs",()=>{
+  const tow=lookup(1993,"NED1993190-37");
+  const pairs=weightTies(tow);
+  assert.equal(pairs.length,5);
+  assert.deepEqual(pairs[0],[[60,8,34],[30,8,1]]);
+  assert.deepEqual(pairs.at(-1),[[40,2,22],[10,2,1]]);
+  assert.deepEqual(weightTies({catch:[...tow.catch].reverse()}),pairs);
+  assert.deepEqual(weightTies({catch:[[1,0.0011,1],[2,0.0012,2],[3,0.0012,2]]}),[]);
+});

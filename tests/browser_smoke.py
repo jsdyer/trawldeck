@@ -40,7 +40,57 @@ def main():
                 assert page.url == url
                 assert page.locator(".identity img").evaluate("e=>e.naturalWidth>0")
                 page.set_viewport_size({"width":1280,"height":930})
-                page.goto(url)
+                for width in (1280,320):
+                    page.set_viewport_size({"width":width,"height":900})
+                    page.goto(url)
+                    page.wait_for_selector("#weigh-in")
+                    assert "234 pieces" in page.inner_text("#net-left")
+                    assert "41 pieces" in page.inner_text("#net-right")
+                    assert "NED2020025-67" in page.inner_text("#net-key")
+                    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                    page.click("#by-weight")
+                    assert "19.75 kg" in page.inner_text("#net-left")
+                    assert "54.79 kg" in page.inner_text("#net-right")
+                    assert "measure=kg" in page.url and "pair=4511.2550" in page.url
+                    page.goto(page.locator("#net-share").evaluate("a=>a.href"))
+                    page.wait_for_selector('#by-weight[aria-pressed="true"]')
+                    page.click("#net-right")
+                    assert page.url.endswith("#catch-2550")
+                    assert "American lobster" in page.inner_text("#rows tr:target")
+                    page.click("#back-net")
+                    page.locator("#net-pickers summary").click()
+                    page.select_option("#net-a","11")
+                    assert "6.83 kg" in page.inner_text("#net-left")
+                    assert "pair=11.2550" in page.url
+                    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                    page.click("#next-net")
+                    assert page.input_value("#tow") != "NED2020025-67"
+                    assert page.input_value("#tow") in page.inner_text("#net-key")
+                    page.click("#try-tie")
+                    page.wait_for_selector('#by-weight[aria-pressed="true"]')
+                    assert page.inner_text(".net-lines").count("8 kg")==2
+                    page.click("#by-pieces")
+                    assert "34 pieces" in page.inner_text("#net-left")
+                    assert "1 piece" in page.inner_text("#net-right")
+                    for _ in range(4):
+                        page.click("#next-tie")
+                    assert page.inner_text(".net-lines").count("2 kg")==2
+                    page.click("#by-pieces")
+                    assert "22 pieces" in page.inner_text("#net-left")
+                    assert "1 piece" in page.inner_text("#net-right")
+                    page.locator("#net-source summary").click()
+                    assert "SPEC 40" in page.inner_text("#net-evidence")
+                    assert "SETNO 37" in page.inner_text("#net-evidence")
+                    assert page.locator("#net-source a").first.get_attribute("href").endswith("SUMMER_csv.zip")
+                    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                    page.click("#try-net")
+                    page.wait_for_selector("#net-left")
+                    assert "Capelin" in page.inner_text("#net-left")
+                    page.click("#by-weight")
+                    assert "232.406 kg" in page.inner_text("#net-right")
+                    assert "fractional" in page.inner_text("#net-scope")
+                page.set_viewport_size({"width":1280,"height":930})
+                page.goto(url+"?year=1970&tow=ATC1970175-1&taxon=10")
                 page.wait_for_function("document.querySelector('#tow').value === 'ATC1970175-1'")
                 assert page.locator("#depth").inner_text() == "85.954 m"
                 assert "44.891" in page.locator("#bars").inner_text()
@@ -79,6 +129,7 @@ def main():
                 assert page.locator("#dots circle").count() == 0
                 assert page.locator("#selected-dot circle").count() == 0
                 assert page.locator("#share").is_hidden()
+                assert page.locator("#weigh-in").is_hidden()
                 assert "No 2022 tow" in page.locator("#status").inner_text()
                 assert page.locator("#depth").inner_text() == "—"
                 assert "taxon=351" in page.url and "tow=" not in page.url
@@ -115,6 +166,8 @@ def main():
                 assert page.locator("#year").bounding_box()["y"] < 800
                 page.screenshot(path=str(screens/"mobile.png"),full_page=True)
                 page.get_by_role("button",name="All tows",exact=True).click()
+                page.locator("#year").select_option("1970")
+                page.wait_for_function("document.querySelector('#tow').value.startsWith('ATC1970')")
                 page.locator("#tow").select_option("ATC1970175-44")
                 assert "235.915 m" in page.locator("#depth").inner_text()
                 page.locator("#dots circle").nth(4).click(force=True)
